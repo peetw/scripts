@@ -39,7 +39,7 @@ if [ "$ans" = "y" ]; then
 	rsync -aqPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
 
 	# Update file permissions
-	sudo chmod -R ug+rw /home/peet/Dropbox
+#	sudo chmod -R ug+rw /home/peet/Dropbox
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
