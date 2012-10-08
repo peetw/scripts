@@ -14,9 +14,11 @@ read ans
 if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# BACKUP CHANGES TO THESIS
+	#
+	# No longer needed since using Git
 	# -----------------------------------------------------------------------------------------
 
-#	/home/peet/scripts/./backup_thesis.sh		# No longer needed since using Git
+#	/home/peet/scripts/./backup_thesis.sh
 
 	# -----------------------------------------------------------------------------------------
 	# BACKUP SOURCE CODE
@@ -44,8 +46,17 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 
 	if [ -d /media/USB_WD160GB ]; then
-		echo "\n******** SYNCING HOME FOLDER TO USB ********\n"
-		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/ /media/USB_WD160GB/home/uni-cuda
+		echo "\n******** SYNCING DESKTOP TO USB ********\n"
+		rsync -auvPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/uni-cuda/Desktop
+		
+		echo "\n******** SYNCING DOCUMENTS TO USB ********\n"
+		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/uni-cuda/Documents
+		
+		echo "\n******** SYNCING SCRIPTS TO USB ********\n"
+		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/uni-cuda/scripts
+		
+		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
+		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
