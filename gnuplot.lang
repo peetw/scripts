@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+ Author: Silian Della Ragione <silian87@gechi.it>
+ Copyright (C) 2005 Silian Della Ragione <silian87@gechi.it>
+ Copyright (C) 2008 Steve Frécinaux <code@istique.net>
+
+ This library is free software; you can redistribute it and/or
+ modify it under the terms of the GNU Library General Public
+ License as published by the Free Software Foundation; either
+ version 2 of the License, or (at your option) any later version.
+
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Library General Public License for more details.
+
+ You should have received a copy of the GNU Library General Public
+ License along with this library; if not, write to the
+ Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+ Boston, MA 02111-1307, USA.
+
+-->
+<language id="gnuplot" _name="gnuplot" version="2.0" _section="Scripts">
+  <metadata>
+    <property name="mimetypes">text/x-matlab</property>
+    <property name="globs">*.plt</property>
+    <property name="line-comment-start">#</property>
+  </metadata>
+
+  <styles>
+    <style id="comment"             _name="Comment"             map-to="def:comment"/>
+    <style id="keyword"             _name="Keyword"             map-to="def:keyword"/>
+  </styles>
+
+  <definitions>
+    <context id="gnuplot" class="no-spell-check">
+      <include>
+
+    <context id="comment" style-ref="comment">
+      <start>#</start>
+      <end>$</end>
+    </context>
+  
+   <context id="set_no_keywords" style-ref="keyword">
+       <keyword>noarrow</keyword>
+       <keyword>noborder</keyword>
+       <keyword>noclabel</keyword>
+       <keyword>noclip</keyword>
+       <keyword>nocontour</keyword>
+       <keyword>nodgrid3d</keyword>
+       <keyword>nogrid</keyword>
+       <keyword>nohidden3d</keyword>
+       <keyword>nokey</keyword>
+       <keyword>nolabel</keyword>
+       <keyword>nolinestyle</keyword>
+       <keyword>nomultiplot</keyword>
+       <keyword>nomx2tics</keyword>
+       <keyword>nomxtics</keyword>
+       <keyword>nomy2tics</keyword>
+       <keyword>nomytics</keyword>
+       <keyword>nomztics</keyword>
+       <keyword>nooffsets</keyword>
+       <keyword>noparametric</keyword>
+       <keyword>nopolar</keyword>
+       <keyword>nosurface</keyword>
+       <keyword>notimestamp</keyword>
+       <keyword>nox2dtics</keyword>
+       <keyword>nox2mtics</keyword>
+       <keyword>nox2tics</keyword>
+       <keyword>nox2zeroaxis</keyword>
+       <keyword>noxdtics</keyword>
+       <keyword>noxmtics</keyword>
+       <keyword>noxtics</keyword>
+       <keyword>noxzeroaxis</keyword>
+       <keyword>noy2dtics</keyword>
+       <keyword>noy2mtics</keyword>
+       <keyword>noy2tics</keyword>
+       <keyword>noy2zeroaxis</keyword>
+       <keyword>noydtics</keyword>
+       <keyword>noymtics</keyword>
+       <keyword>noytics</keyword>
+       <keyword>noyzeroaxis</keyword>
+       <keyword>nozdtics</keyword>
+       <keyword>nozeroaxis</keyword>
+       <keyword>nozmtics</keyword>
+       <keyword>noztics</keyword>
+   </context>
+
+   <context id="set_simple_keywords" style-ref="keyword">
+       <keyword>grid</keyword>
+       <keyword>parametric</keyword>
+   </context>
+
+   <context id="showkeywords" style-ref="keyword">
+      <keyword>angles</keyword>
+      <keyword>arrow</keyword>
+      <keyword>bar</keyword>
+      <keyword>border</keyword>
+      <keyword>boxwidth</keyword>
+      <keyword>clip</keyword>
+      <keyword>cntrparam</keyword>
+      <keyword>data</keyword>
+      <keyword>dgrid3d</keyword>
+      <keyword>dummy</keyword>
+      <keyword>encoding</keyword>
+      <keyword>format</keyword>
+      <keyword>function</keyword>
+      <keyword>functions</keyword>
+      <keyword>hidden3d</keyword>
+      <keyword>isosamples</keyword>
+      <keyword>label</keyword>
+      <keyword>linestyle</keyword>
+      <keyword>mapping</keyword>
+      <keyword>margin</keyword>
+      <keyword>mx2tics</keyword>
+      <keyword>mxtics</keyword>
+      <keyword>my2tics</keyword>
+      <keyword>mytics</keyword>
+      <keyword>mztics</keyword>
+      <keyword>offsets</keyword>
+      <keyword>origin</keyword>
+      <keyword>parametric</keyword>
+      <keyword>pointsize</keyword>
+      <keyword>polar</keyword>
+      <keyword>samples</keyword>
+      <keyword>size</keyword>
+      <keyword>data style</keyword>
+      <keyword>function style</keyword>
+      <keyword>surface</keyword>
+      <keyword>tics</keyword>
+      <keyword>ticscale</keyword>
+      <keyword>ticslevel</keyword>
+      <keyword>timefmt</keyword>
+      <keyword>timestamp</keyword>
+      <keyword>variables</keyword>
+      <keyword>version</keyword>
+      <keyword>view</keyword>
+      <keyword>x2data</keyword>
+      <keyword>x2dtics</keyword>
+      <keyword>x2label</keyword>
+      <keyword>x2mtics</keyword>
+      <keyword>x2tics</keyword>
+      <keyword>x2zeroaxis</keyword>
+      <keyword>xdata</keyword>
+      <keyword>xdtics</keyword>
+      <keyword>xmtics</keyword>
+      <keyword>xtics</keyword>
+      <keyword>xzeroaxis</keyword>
+      <keyword>y2data</keyword>
+      <keyword>y2dtics</keyword>
+      <keyword>y2mtics</keyword>
+      <keyword>y2tics</keyword>
+      <keyword>y2zeroaxis</keyword>
+      <keyword>ydata</keyword>
+      <keyword>ydtics</keyword>
+      <keyword>ymtics</keyword>
+      <keyword>ytics</keyword>
+      <keyword>yzeroaxis</keyword>
+      <keyword>zdata</keyword>
+      <keyword>zdtics</keyword>
+      <keyword>zero</keyword>
+      <keyword>zeroaxis</keyword>
+      <keyword>zmtics</keyword>
+      <keyword>ztics</keyword>
+   </context>
+
+   <context id="set_label_keywords" style-ref="keyword">
+      <keyword>clabel</keyword>
+      <keyword>title</keyword>
+      <keyword>xlabel</keyword>
+      <keyword>x2label</keyword>
+      <keyword>ylabel</keyword>
+      <keyword>y2label</keyword>
+      <keyword>zlabel</keyword>
+   </context>
+
+   <context id="set_range_keywords" style-ref="keyword">
+      <keyword>rrange</keyword>
+      <keyword>trange</keyword>
+      <keyword>urange</keyword>
+      <keyword>vrange</keyword>
+      <keyword>x2range</keyword>
+      <keyword>xrange</keyword>
+      <keyword>y2range</keyword>
+      <keyword>yrange</keyword>
+      <keyword>zrange</keyword>
+   </context>
+
+   <context id="set_contour_keywords" style-ref="keyword">
+      <keyword>base</keyword>
+      <keyword>surface</keyword>
+      <keyword>both</keyword>
+   </context>
+
+   <context id="set_key_keywords" style-ref="keyword">
+      <keyword>left</keyword>
+      <keyword>right</keyword>
+      <keyword>top</keyword>
+      <keyword>bottom</keyword>
+      <keyword>outside</keyword>
+      <keyword>below</keyword>
+      <keyword>Left</keyword>
+      <keyword>Right</keyword>
+      <keyword>noreverse</keyword>
+      <keyword>reverse</keyword>
+   </context>
+
+   <context id="set_scale_keywords" style-ref="keyword">
+      <keyword>noautoscale</keyword>
+      <keyword>autoscale</keyword>
+      <keyword>nologscale</keyword>
+   </context>
+
+   <context id="set_scale_axes_keywords" style-ref="keyword">
+      <keyword>x</keyword>
+      <keyword>y</keyword>
+      <keyword>z</keyword>
+      <keyword>x2</keyword>
+      <keyword>y2</keyword>
+      <keyword>xy</keyword>
+   </context>
+
+   <context id="set_terminal">
+   	<start>set (terminal|term)</start>
+	<end>$</end>
+	<include>
+	
+	
+	
+	<context id="terminal_types" style-ref="keyword">
+		<keyword>canvas</keyword>
+		<keyword>cgm</keyword>
+		<keyword>corel</keyword>
+		<keyword>dpu414</keyword>
+		<keyword>dumb</keyword>
+		<keyword>dxf</keyword>
+		<keyword>eepic</keyword>
+		<keyword>emf</keyword>
+		<keyword>emtex</keyword>
+		<keyword>epslatex</keyword>
+		<keyword>epson_180dpi</keyword>
+		<keyword>epson_60dpi</keyword>
+		<keyword>epson_lx800</keyword>
+		<keyword>fig</keyword>
+		<keyword>gif</keyword>
+		<keyword>gpic</keyword>
+		<keyword>hp2623A</keyword>
+		<keyword>hp2648</keyword>
+		<keyword>hp500c</keyword>
+		<keyword>hpdj</keyword>
+		<keyword>hpgl</keyword>
+		<keyword>hpljii</keyword>
+		<keyword>hppj</keyword>
+		<keyword>imagen</keyword>
+		<keyword>jpeg</keyword>
+		<keyword>latex</keyword>
+		<keyword>mf</keyword>
+		<keyword>mif</keyword>
+		<keyword>mp</keyword>
+		<keyword>nec_cp6</keyword>
+		<keyword>okidata</keyword>
+		<keyword>pbm</keyword>
+		<keyword>pcl5</keyword>
+		<keyword>pdfcairo</keyword>
+		<keyword>png</keyword>
+		<keyword>pngcairo</keyword>
+		<keyword>postscript</keyword>
+		<keyword>pslatex</keyword>
+		<keyword>pstex</keyword>
+		<keyword>pstricks</keyword>
+		<keyword>qms</keyword>
+		<keyword>regis</keyword>
+		<keyword>starc</keyword>
+		<keyword>svg</keyword>
+		<keyword>tandy_60dpi</keyword>
+		<keyword>tek40xx</keyword>
+		<keyword>tek410x</keyword>
+		<keyword>texdraw</keyword>
+		<keyword>tgif</keyword>
+		<keyword>tkcanvas</keyword>
+		<keyword>tpic</keyword>
+		<keyword>unknown</keyword>
+		<keyword>vttek</keyword>
+		<keyword>wxt</keyword>
+		<keyword>x11</keyword>
+		<keyword>xlib</keyword>
+		<keyword>xterm</keyword>
+	</context>
+		
+   <context id="set_terminal_keywords" style-ref="keyword">
+      <keyword>aed512</keyword>
+      <keyword>aed767</keyword>
+      <keyword>aifm</keyword>
+      <keyword>bitgraph</keyword>
+      <keyword>cgm</keyword>
+      <keyword>dumb</keyword>
+      <keyword>dxf</keyword>
+      <keyword>dxy800a</keyword>
+      <keyword>eepic</keyword>
+      <keyword>epson-180dpi</keyword>
+      <keyword>epson-60dpi</keyword>
+      <keyword>epson-lx800</keyword>
+      <keyword>excl</keyword>
+      <keyword>gpic</keyword>
+      <keyword>hp2623a</keyword>
+      <keyword>hp2648</keyword>
+      <keyword>kc-tek40xx</keyword>
+      <keyword>km-tek40xx</keyword>
+      <keyword>kyo</keyword>
+      <keyword>mf</keyword>
+      <keyword>mif</keyword>
+      <keyword>mp</keyword>
+      <keyword>nec-cp6</keyword>
+      <keyword>okidata</keyword>
+      <keyword>prescribe</keyword>
+      <keyword>pstricks</keyword>
+      <keyword>qms</keyword>
+      <keyword>regis</keyword>
+      <keyword>rgip</keyword>
+      <keyword>selanar</keyword>
+      <keyword>starc</keyword>
+      <keyword>table</keyword>
+      <keyword>tandy-60dpi</keyword>
+      <keyword>tek40xx</keyword>
+      <keyword>tek410x</keyword>
+      <keyword>texdraw</keyword>
+      <keyword>uniplex</keyword>
+      <keyword>unixplot</keyword>
+      <keyword>vttek</keyword>
+      <keyword>vx384</keyword>
+      <keyword>x11</keyword>
+   </context>
+
+   <context id="set_terminal_ps_keywords" style-ref="keyword">
+      <keyword>landscape</keyword>
+      <keyword>portrait</keyword>
+      <keyword>eps</keyword>
+      <keyword>default</keyword>
+      <keyword>enhanced</keyword>
+      <keyword>noenhanced</keyword>
+      <keyword>solid</keyword>
+      <keyword>dashed</keyword>
+      <keyword>defaultplex</keyword>
+      <keyword>simplex</keyword>
+      <keyword>duplex</keyword>
+   </context>
+
+   <context id="set_terminal_latex_keywords" style-ref="keyword">
+      <keyword>courier</keyword>
+      <keyword>roman</keyword>
+      <keyword>default</keyword>
+   </context>
+
+   <context id="set_terminal_pstex_keywords" style-ref="keyword">
+      <keyword>color</keyword>
+      <keyword>monochrome</keyword>
+      <keyword>dashed</keyword>
+      <keyword>rotate</keyword>
+      <keyword>norotate</keyword>
+      <keyword>auxfile</keyword>
+   </context>
+
+   <context id="set_terminal_png_keywords" style-ref="keyword">
+      <keyword>transparent</keyword>
+      <keyword>notransparent</keyword>
+   </context>
+
+   <context id="set_terminal_pbm_keywords" style-ref="keyword">
+      <keyword>small</keyword>
+      <keyword>medium</keyword>
+      <keyword>large</keyword>
+      <keyword>monochrome</keyword>
+      <keyword>gray</keyword>
+      <keyword>color</keyword>
+   </context>
+
+   <context id="set_terminal_tgif_keywords" style-ref="keyword">
+      <keyword>landscape</keyword>
+      <keyword>portrait</keyword>
+      <keyword>solid</keyword>
+      <keyword>dashed</keyword>
+   </context>
+
+   <context id="set_terminal_fig_keywords" style-ref="keyword">
+      <keyword>monochrome</keyword>
+      <keyword>color</keyword>
+      <keyword>small</keyword>
+      <keyword>big</keyword>
+      <keyword>pointsmax</keyword>
+      <keyword>landscape</keyword>
+      <keyword>portrait</keyword>
+      <keyword>metric</keyword>
+      <keyword>inches</keyword>
+      <keyword>fontsize</keyword>
+      <keyword>size</keyword>
+      <keyword>thickness</keyword>
+      <keyword>depth</keyword>
+   </context>
+
+   <context id="set_terminal_corel_keywords" style-ref="keyword">
+      <keyword>monochrome</keyword>
+      <keyword>color</keyword>
+   </context>
+
+   <context id="set_terminal_hppj_keywords" style-ref="keyword">
+      <keyword>FNT5X9</keyword>
+      <keyword>FNT9X17</keyword>
+      <keyword>FNT13X25</keyword>
+   </context>
+
+   <context id="set_terminal_pcl5_keywords" style-ref="keyword">
+      <keyword>mode</keyword>
+      <keyword>landscape</keyword>
+      <keyword>portrait</keyword>
+      <keyword>monochrome</keyword>
+      <keyword>color</keyword>
+      <keyword>solid</keyword>
+      <keyword>dashed</keyword>
+      <keyword>letter</keyword>
+      <keyword>legal</keyword>
+      <keyword>noextended</keyword>
+      <keyword>extended</keyword>
+      <keyword>stick</keyword>
+      <keyword>univers</keyword>
+      <keyword>cg_times</keyword>
+      <keyword>zapf_dingbats</keyword>
+      <keyword>antique_olive</keyword>
+      <keyword>arial</keyword>
+      <keyword>courier</keyword>
+      <keyword>garamond_antigua</keyword>
+      <keyword>letter_gothic</keyword>
+      <keyword>cg_omega</keyword>
+      <keyword>albertus</keyword>
+      <keyword>times_new_roman</keyword>
+      <keyword>clarendon</keyword>
+      <keyword>coronet</keyword>
+      <keyword>marigold</keyword>
+      <keyword>truetype_symbols</keyword>
+      <keyword>wingdings</keyword>
+   </context>
+
+   <context id="set_terminal_hpdj_keywords" style-ref="keyword">
+      <keyword>75</keyword>
+      <keyword>100</keyword>
+      <keyword>150</keyword>
+      <keyword>300</keyword>
+   </context>
+
+   <context id="set_terminal_imagen_keywords" style-ref="keyword">
+      <keyword>landscape</keyword>
+      <keyword>portrait</keyword>
+   </context>
+
+</include>
+</context>
+
+   <context id="plot_smooth_keywords" style-ref="keyword">
+       <keyword>acsplines</keyword>
+       <keyword>bezier</keyword>
+       <keyword>csplines</keyword>
+       <keyword>sbezier</keyword>
+       <keyword>unique</keyword>
+   </context>
+
+   <context id="plot_axes_keywords" style-ref="keyword">
+       <keyword>x1y1</keyword>
+       <keyword>x2y1</keyword>
+       <keyword>x1y2</keyword>
+       <keyword>x2y2</keyword>
+   </context>
+
+   <context id="splot_style_keywords" style-ref="keyword">
+      <keyword>lines</keyword>
+      <keyword>l</keyword>
+      <keyword>points</keyword>
+      <keyword>p</keyword>
+      <keyword>linespoints</keyword>
+      <keyword>linesp</keyword>
+      <keyword>impulses</keyword>
+      <keyword>i</keyword>
+      <keyword>dots</keyword>
+      <keyword>d</keyword>
+      <keyword>steps</keyword>
+      <keyword>fsteps</keyword>
+      <keyword>histeps</keyword>
+    </context>
+
+    <context id="plot_style_keywords" style-ref="keyword">
+      <keyword>errorbars</keyword>
+      <keyword>xerrorbars</keyword>
+      <keyword>yerrorbars</keyword>
+      <keyword>xyerrorbars</keyword>
+      <keyword>boxes</keyword>
+      <keyword>boxerrorbars</keyword>
+      <keyword>boxxyerrorbars</keyword>
+      <keyword>financebars</keyword>
+      <keyword>candlesticks</keyword>
+      <keyword>vector</keyword>
+   </context>
+
+   <context id="plot_astyle_keywords" style-ref="keyword">
+      <keyword>linestyle</keyword>
+      <keyword>ls</keyword>
+      <keyword>linetype</keyword>
+      <keyword>lt</keyword>
+      <keyword>linewidth</keyword>
+      <keyword>lw</keyword>
+      <keyword>pointtype</keyword>
+      <keyword>pt</keyword>
+      <keyword>pointsize</keyword>
+      <keyword>ps</keyword>
+  </context>
+
+   <context id="simple_commands" style-ref="keyword">
+      <keyword>replot</keyword>
+      <keyword>exit</keyword>
+      <keyword>quit</keyword>
+      <keyword>clear</keyword>
+      <keyword>reset</keyword>
+   </context>
+  
+      </include>
+    </context>
+  </definitions>
+</language>
