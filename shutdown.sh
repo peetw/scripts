@@ -56,7 +56,7 @@ if [ "$ans" = "y" ]; then
 		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/uni-cuda/scripts
 		
 		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
-		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
+		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
@@ -75,7 +75,7 @@ if [ "$ans" = "y" ]; then
 	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/scripts/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/scripts
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
-	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
+	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
 
 	# -----------------------------------------------------------------------------------------
 	# TURN OFF PC
