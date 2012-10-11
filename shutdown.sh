@@ -32,11 +32,11 @@ if [ "$ans" = "y" ]; then
 
 	# Desktop
 	echo "\n******** SYNCING DESKTOP TO DROPBOX ********\n"
-	rsync -aqPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ /home/peet/Dropbox/Desktop
+	rsync -auvqPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ /home/peet/Dropbox/Desktop
 
 	# PhD Documents
 	echo "\n******** SYNCING PHD DOCUMENTS TO DROPBOX ********\n"
-	rsync -aqPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
+	rsync -auvqPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
 
 	# Update file permissions
 #	sudo chmod -R ug+rw /home/peet/Dropbox
