@@ -47,16 +47,16 @@ if [ "$ans" = "y" ]; then
 
 	if [ -d /media/USB_WD160GB ]; then
 		echo "\n******** SYNCING DESKTOP TO USB ********\n"
-		rsync -auvPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/uni-cuda/Desktop
+		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/uni-cuda/Desktop
 		
 		echo "\n******** SYNCING DOCUMENTS TO USB ********\n"
-		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/uni-cuda/Documents
+		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/uni-cuda/Documents
 		
 		echo "\n******** SYNCING SCRIPTS TO USB ********\n"
-		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/uni-cuda/scripts
+		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/uni-cuda/scripts
 		
 		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
-		rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
+		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
