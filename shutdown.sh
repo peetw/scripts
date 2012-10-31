@@ -32,11 +32,11 @@ if [ "$ans" = "y" ]; then
 
 	# Desktop
 	echo "\n******** SYNCING DESKTOP TO DROPBOX ********\n"
-	rsync -auvqPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ /home/peet/Dropbox/Desktop
+	rsync -auvqPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /home/peet/Dropbox/Desktop
 
 	# PhD Documents
 	echo "\n******** SYNCING PHD DOCUMENTS TO DROPBOX ********\n"
-	rsync -auvqPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
+	rsync -auvqPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
 
 	# Update file permissions
 #	sudo chmod -R ug+rw /home/peet/Dropbox
@@ -66,16 +66,16 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 
 	echo "\n******** SYNCING DESKTOP TO SERVER ********\n"
-	rsync -auvPh --no-l --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Desktop/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Desktop
+	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Desktop
 
 	echo "\n******** SYNCING DOCUMENTS TO SERVER ********\n"
-	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/Documents/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents
 
 	echo "\n******** SYNCING SCRIPTS TO SERVER ********\n"
-	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" /home/peet/scripts/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/scripts
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/scripts
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
-	rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
 
 	# -----------------------------------------------------------------------------------------
 	# TURN OFF PC

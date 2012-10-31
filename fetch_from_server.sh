@@ -16,10 +16,10 @@ if [ $ans = 'y' ]; then
 	# -----------------------------------------------------------------------------------------
 
 	echo "\n******** SYNCING DOCUMENTS ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --max-size=80000kb --delete --filter="protect ~*" /home/home-desktop/Documents/ /home/uni-cuda/Documents'
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/home-desktop/Documents/ /home/uni-cuda/Documents'
 
 	echo "\n******** SYNCING WORKSPACE ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --max-size=80000kb --delete --filter="protect ~*" /home/home-desktop/workspace/ /home/uni-cuda/workspace'
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/home-desktop/workspace/ /home/uni-cuda/workspace'
 
 	echo "\n******** SETTING FILE OWNERSHIPS ON SERVER ********\n"
 	ssh root@peet-server.no-ip.org 'chown uni-cuda:uni-cuda -R /home/uni-cuda/'
@@ -31,7 +31,7 @@ fi
 # -----------------------------------------------------------------------------------------
 
 echo "\n******** RETRIEVING DOCUMENTS FROM UNI-CUDA@SERVER ********\n"
-rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents/ /home/peet/Documents
+rsync -auvPh --stats --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents/ /home/peet/Documents
 
 echo "\n******** RETRIEVING WORKSPACE FROM UNI-CUDA@SERVER ********\n"
-rsync -auvPh --stats --max-size=80000kb --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace/ /home/peet/workspace
+rsync -auvPh --stats --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace/ /home/peet/workspace
