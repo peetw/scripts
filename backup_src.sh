@@ -30,17 +30,12 @@ backup() {
 timestamp=$(date '+%Y-%m-%d')
 
 # Source code directories
-MAC_src=/home/peet/workspace/MacTVD/src
 CPP_src=/home/peet/workspace/MacTVD_GPU/src/C
 CUDA_src=/home/peet/workspace/MacTVD_GPU/src/CUDA
 
 # Backup directories
-MAC_bak=$MAC_src/bak/$timestamp
 CPP_bak=$CPP_src/Backup/$timestamp
 CUDA_bak=$CUDA_src/Backup/$timestamp
-
-# Backup MacTVD Fortran
-backup $MAC_bak $MAC_src
 
 # Backup MacTVD_GPU C
 backup $CPP_bak $CPP_src
