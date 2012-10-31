@@ -13,18 +13,11 @@ read ans
 
 if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
-	# BACKUP CHANGES TO THESIS
-	#
-	# No longer needed since using Git
-	# -----------------------------------------------------------------------------------------
-
-#	/home/peet/scripts/./backup_thesis.sh
-
-	# -----------------------------------------------------------------------------------------
 	# BACKUP SOURCE CODE
 	# -----------------------------------------------------------------------------------------
 
 	/home/peet/scripts/./backup_src.sh
+
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR PHD DOCUMENTS TO DROPBOX
@@ -38,8 +31,6 @@ if [ "$ans" = "y" ]; then
 	echo "\n******** SYNCING PHD DOCUMENTS TO DROPBOX ********\n"
 	rsync -auvqPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
 
-	# Update file permissions
-#	sudo chmod -R ug+rw /home/peet/Dropbox
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
@@ -61,6 +52,7 @@ if [ "$ans" = "y" ]; then
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
 
+
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
@@ -76,6 +68,7 @@ if [ "$ans" = "y" ]; then
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
+
 
 	# -----------------------------------------------------------------------------------------
 	# TURN OFF PC
