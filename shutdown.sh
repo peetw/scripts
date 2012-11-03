@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # -----------------------------------------------------------------------------------------
-# SHUTOWN SCRIPT FOR UNI-CUDA
+# SHUTOWN SCRIPT
 #
 # This script backs up selected folders to dropbox, USB and server and then turns off the PC
 # -----------------------------------------------------------------------------------------
@@ -12,6 +12,19 @@ echo -n "\nBackup documents to server and shut down PC? (y/n):  "
 read ans
 
 if [ "$ans" = "y" ]; then
+	# -----------------------------------------------------------------------------------------
+	# DETERMINE USER
+	# -----------------------------------------------------------------------------------------
+	if [ $(hostname) = "cuda" ]; then
+		user="uni-cuda"
+	elif [ $(hostname) = "home-desktop" ]; then
+		user="home-desktop"
+	else
+		echo "ERROR: PC name not recognised, please add or modify users"
+		exit
+	fi
+	
+
 	# -----------------------------------------------------------------------------------------
 	# BACKUP SOURCE CODE
 	# -----------------------------------------------------------------------------------------
@@ -38,16 +51,16 @@ if [ "$ans" = "y" ]; then
 
 	if [ -d /media/USB_WD160GB ]; then
 		echo "\n******** SYNCING DESKTOP TO USB ********\n"
-		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/uni-cuda/Desktop
+		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/"$user"/Desktop
 		
 		echo "\n******** SYNCING DOCUMENTS TO USB ********\n"
-		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/uni-cuda/Documents
+		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/"$user"/Documents
 		
 		echo "\n******** SYNCING SCRIPTS TO USB ********\n"
-		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/uni-cuda/scripts
+		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/"$user"/scripts
 		
 		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
-		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/uni-cuda/workspace
+		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
@@ -58,16 +71,16 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 
 	echo "\n******** SYNCING DESKTOP TO SERVER ********\n"
-	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Desktop
+	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop
 
 	echo "\n******** SYNCING DOCUMENTS TO SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents
 
 	echo "\n******** SYNCING SCRIPTS TO SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/scripts
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace
 
 
 	# -----------------------------------------------------------------------------------------
