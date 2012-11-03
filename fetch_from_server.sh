@@ -58,4 +58,4 @@ echo "\n******** RETRIEVING SCRIPTS FROM SERVER ********\n"
 rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/scripts/ /home/peet/scripts
 
 echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
+rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace

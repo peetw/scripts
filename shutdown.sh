@@ -60,7 +60,7 @@ if [ "$ans" = "y" ]; then
 		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/"$user"/scripts
 		
 		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
-		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace
+		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ --exclude=.default_includes /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
@@ -80,7 +80,7 @@ if [ "$ans" = "y" ]; then
 	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ --exclude=.default_includes /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace
 
 
 	# -----------------------------------------------------------------------------------------
