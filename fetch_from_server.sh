@@ -1,37 +1,61 @@
 #!/bin/sh
 
 # -----------------------------------------------------------------------------------------
-# RETRIEVE DATA FROM SERVER (UNI-CUDA)
+# RETRIEVE DATA FROM SERVER
+#
+# This script retrieves data from the server, optionally copying data from 
 # -----------------------------------------------------------------------------------------
 
-# This script retrieves data from the server
+echo -n "WARNING: Do not run if current work is newer than server! Proceed? (y/n) "
+read ans
 
-echo -n "\nTransfer home-desktop to uni-cuda on the server before retrieving? (y/n):  "
+if [ $ans != 'y' ]; then
+	exit
+fi
 
+# -----------------------------------------------------------------------------------------
+# DETERMINE USER
+# -----------------------------------------------------------------------------------------
+if [ $(hostname) = "cuda" ]; then
+	source="uni-cuda"
+	target="home-desktop"
+elif [ $(hostname) = "home-desktop" ]; then
+	source="home-desktop"
+	target="uni-cuda"
+else
+	echo "ERROR: PC name not recognised, please add or modify users"
+	exit
+fi
+
+echo -n "\nTransfer "$target" to "$source" on the server before retrieving? (y/n):  "
 read ans
 
 if [ $ans = 'y' ]; then
 	# -----------------------------------------------------------------------------------------
-	# MIRROR FOLDERS FROM HOME-DESKTOP TO UNI-CUDA ON SERVER
+	# MIRROR FOLDERS ON SERVER
 	# -----------------------------------------------------------------------------------------
-
 	echo "\n******** SYNCING DOCUMENTS ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/home-desktop/Documents/ /home/uni-cuda/Documents'
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents"
+
+	echo "\n******** SYNCING SCRIPTS ON SERVER ********\n"
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/scripts/ /home/$source/scripts"
 
 	echo "\n******** SYNCING WORKSPACE ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/home-desktop/workspace/ /home/uni-cuda/workspace'
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/workspace/ /home/$source/workspace"
 
 	echo "\n******** SETTING FILE OWNERSHIPS ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'chown uni-cuda:uni-cuda -R /home/uni-cuda/'
+	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
 fi
 
 
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS FROM SERVER
 # -----------------------------------------------------------------------------------------
+echo "\n******** RETRIEVING DOCUMENTS FROM SERVER ********\n"
+rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents
 
-echo "\n******** RETRIEVING DOCUMENTS FROM UNI-CUDA@SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/Documents/ /home/peet/Documents
+echo "\n******** RETRIEVING SCRIPTS FROM SERVER ********\n"
+rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/scripts/ /home/peet/scripts
 
-echo "\n******** RETRIEVING WORKSPACE FROM UNI-CUDA@SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" uni-cuda@peet-server.no-ip.org:/home/uni-cuda/workspace/ /home/peet/workspace
+echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
+rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
