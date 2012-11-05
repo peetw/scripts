@@ -35,12 +35,6 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# MIRROR PHD DOCUMENTS TO DROPBOX
 	# -----------------------------------------------------------------------------------------
-
-	# Desktop
-	echo "\n******** SYNCING DESKTOP TO DROPBOX ********\n"
-	rsync -auvqPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /home/peet/Dropbox/Desktop
-
-	# PhD Documents
 	echo "\n******** SYNCING PHD DOCUMENTS TO DROPBOX ********\n"
 	rsync -auvqPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD
 
