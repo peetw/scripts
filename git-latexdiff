@@ -237,9 +237,9 @@ verbose_progress
 cd ..
 
 verbose_done
-verbose "Running latexdiff --flatten old/$main new/$main > $main"
+verbose "Running latexdiff --config PICTUREENV=\"(?:tabular|DIFnomarkup)[\\w\\d*@]*\" --flatten old/$main new/$main > $main"
 
-latexdiff --flatten old/"$main" new/"$main" > diff.tex || die "latexdiff failed"
+latexdiff --config PICTUREENV="(?:tabular|DIFnomarkup)[\w\d*@]*" --flatten old/"$main" new/"$main" > diff.tex || die "latexdiff failed"
 
 mv -f diff.tex new/"$main"
 
