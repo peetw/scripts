@@ -6,16 +6,20 @@
 # This script backs up selected folders to dropbox, USB and server and then turns off the PC
 # -----------------------------------------------------------------------------------------
 
-# Double check that script should be run
+# Get elevated priviliges
 sudo echo
-echo -n "\nShutdown (s), backup to server (b), or backup and then shut down (y)?  "
-read ans
 
-# Ensure valid option passed
-if [ "$ans" != "y" ] && [ "$ans" != "b" ] && [ "$ans" != "s" ]; then
-	echo "\nERROR: Incorrect option\n"
-	exit
-fi
+# Prompt for option
+menu() {
+	echo -n "Shutdown (s), backup to server (b), or backup and then shut down (y)?  "
+	read ans
+
+	if [ "$ans" != "y" ] && [ "$ans" != "b" ] && [ "$ans" != "s" ]; then
+		echo "\nERROR: Incorrect option\n"
+		menu
+	fi
+}
+menu
 
 if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# -----------------------------------------------------------------------------------------
