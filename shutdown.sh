@@ -6,9 +6,6 @@
 # This script backs up selected folders to dropbox, USB and server and then turns off the PC
 # -----------------------------------------------------------------------------------------
 
-# Get elevated priviliges
-sudo echo
-
 # Prompt for option
 menu() {
 	echo -n "Shutdown (s), backup to server (b), or backup and then shut down (y)?  "
