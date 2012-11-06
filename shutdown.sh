@@ -8,10 +8,16 @@
 
 # Double check that script should be run
 sudo echo
-echo -n "\nBackup documents to server and shut down PC? (y/n):  "
+echo -n "\nShutdown (s), backup to server (b), or backup and then shut down (y)?  "
 read ans
 
-if [ "$ans" = "y" ]; then
+# Ensure valid option passed
+if [ "$ans" != "y" ] && [ "$ans" != "b" ] && [ "$ans" != "s" ]; then
+	echo "\nERROR: Incorrect option\n"
+	exit
+fi
+
+if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# -----------------------------------------------------------------------------------------
 	# DETERMINE USER
 	# -----------------------------------------------------------------------------------------
@@ -28,7 +34,6 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# BACKUP SOURCE CODE
 	# -----------------------------------------------------------------------------------------
-
 	/home/peet/scripts/./backup_src.sh
 
 
@@ -42,7 +47,6 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
 	# -----------------------------------------------------------------------------------------
-
 	if [ -d /media/USB_WD160GB ]; then
 		echo "\n******** SYNCING DESKTOP TO USB ********\n"
 		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/"$user"/Desktop
@@ -63,7 +67,6 @@ if [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
-
 	echo "\n******** SYNCING DESKTOP TO SERVER ********\n"
 	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop
 
@@ -75,11 +78,11 @@ if [ "$ans" = "y" ]; then
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ --exclude=.default_includes /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace
+fi
 
-
+if [ "$ans" = "y" ] || [ "$ans" = "s" ]; then
 	# -----------------------------------------------------------------------------------------
 	# TURN OFF PC
 	# -----------------------------------------------------------------------------------------
-
 	sudo shutdown -h now
 fi
