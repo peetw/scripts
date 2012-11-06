@@ -3,15 +3,8 @@
 # -----------------------------------------------------------------------------------------
 # RETRIEVE DATA FROM SERVER
 #
-# This script retrieves data from the server, optionally copying data from 
+# This script retrieves data from the server, optionally mirroring data from other location
 # -----------------------------------------------------------------------------------------
-
-echo -n "WARNING: Do not run if current work is newer than server! Proceed? (y/n) "
-read ans
-
-if [ $ans != 'y' ]; then
-	exit
-fi
 
 # -----------------------------------------------------------------------------------------
 # DETERMINE USER
@@ -27,13 +20,13 @@ else
 	exit
 fi
 
+# -----------------------------------------------------------------------------------------
+# MIRROR FOLDERS ON SERVER
+# -----------------------------------------------------------------------------------------
 echo -n "\nTransfer "$target" to "$source" on the server before retrieving? (y/n):  "
 read ans
 
-if [ $ans = 'y' ]; then
-	# -----------------------------------------------------------------------------------------
-	# MIRROR FOLDERS ON SERVER
-	# -----------------------------------------------------------------------------------------
+if [ $ans = "y" ]; then
 	echo "\n******** SYNCING DOCUMENTS ON SERVER ********\n"
 	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents"
 
@@ -47,15 +40,19 @@ if [ $ans = 'y' ]; then
 	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
 fi
 
-
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS FROM SERVER
 # -----------------------------------------------------------------------------------------
-echo "\n******** RETRIEVING DOCUMENTS FROM SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents
+echo -n "WARNING: Do not run if current work is newer than server! Proceed? (y/n) "
+read ans
 
-echo "\n******** RETRIEVING SCRIPTS FROM SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/scripts/ /home/peet/scripts
+if [ $ans = "y" ]; then
+	echo "\n******** RETRIEVING DOCUMENTS FROM SERVER ********\n"
+	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents
 
-echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
-rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
+	echo "\n******** RETRIEVING SCRIPTS FROM SERVER ********\n"
+	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/scripts/ /home/peet/scripts
+
+	echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
+	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
+fi
