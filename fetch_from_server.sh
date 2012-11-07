@@ -28,10 +28,10 @@ read ans
 
 if [ $ans = "y" ]; then
 	echo "\n******** SYNCING DOCUMENTS ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents"
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude="*.git" /home/'$target"/Documents/ /home/$source/Documents"
 
 	echo "\n******** SYNCING WORKSPACE ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/workspace/ /home/$source/workspace"
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude="*.git" --exclude=".metadata" --exclude=".*project" --exclude=".settings" /home/'$target"/workspace/ /home/$source/workspace"
 
 	echo "\n******** SETTING FILE OWNERSHIPS ON SERVER ********\n"
 	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
@@ -45,8 +45,8 @@ read ans
 
 if [ $ans = "y" ]; then
 	echo "\n******** RETRIEVING DOCUMENTS FROM SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents
+	rsync -auvPh --stats --delete --filter="protect ~*"  --exclude="*.git" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents
 
 	echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude="*.git" --exclude=".metadata" --exclude=".*project" --exclude=".settings" $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace
 fi
