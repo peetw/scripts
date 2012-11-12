@@ -57,7 +57,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# -----------------------------------------------------------------------------------------
 	if [ -d /media/USB_WD160GB ]; then
 		notify "SYNCING DESKTOP TO USB"
-		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/"$user"/Desktop | grep -v ".*/$"
+		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/"$user"/Desktop | grep -v ".*/$"
 		
 		notify "SYNCING DOCUMENTS TO USB"
 		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/"$user"/Documents | grep -v ".*/$"
@@ -76,7 +76,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING DESKTOP TO SERVER"
-	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
 
 	notify "SYNCING DOCUMENTS TO SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents | grep -v ".*/$"
