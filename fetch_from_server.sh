@@ -6,6 +6,13 @@
 # This script retrieves data from the server, optionally mirroring data from other location
 # -----------------------------------------------------------------------------------------
 
+# Verbose notifications
+notify() {
+	echo "\n\n\n# ----------------------------------------------------------------------"
+	echo "# "$1
+	echo "# ----------------------------------------------------------------------\n"
+}
+
 # -----------------------------------------------------------------------------------------
 # DETERMINE USER
 # -----------------------------------------------------------------------------------------
@@ -16,7 +23,7 @@ elif [ $(hostname) = "home-desktop" ]; then
 	source="home-desktop"
 	target="uni-cuda"
 else
-	echo "ERROR: PC name not recognised, please add or modify users"
+	echo "\n\nERROR: PC name not recognised, please add or modify users\n\n"
 	exit
 fi
 
@@ -27,13 +34,13 @@ echo -n "\nTransfer "$target" to "$source" on the server before retrieving? (y/n
 read ans
 
 if [ $ans = "y" ]; then
-	echo "\n******** SYNCING DOCUMENTS ON SERVER ********\n"
+	notify "SYNCING DOCUMENTS ON SERVER"
 	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
 
-	echo "\n******** SYNCING WORKSPACE ON SERVER ********\n"
+	notify "SYNCING WORKSPACE ON SERVER"
 	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"
 
-	echo "\n******** SETTING FILE OWNERSHIPS ON SERVER ********\n"
+	notify "SETTING FILE OWNERSHIPS ON SERVER"
 	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
 fi
 
@@ -44,9 +51,9 @@ echo -n "WARNING: Do not run if current work is newer than server! Proceed? (y/n
 read ans
 
 if [ $ans = "y" ]; then
-	echo "\n******** RETRIEVING DOCUMENTS FROM SERVER ********\n"
+	notify "RETRIEVING DOCUMENTS FROM SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
 
-	echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
+	notify "RETRIEVING WORKSPACE FROM SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
 fi

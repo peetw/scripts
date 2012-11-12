@@ -18,6 +18,13 @@ menu() {
 }
 menu
 
+# Verbose notifications
+notify() {
+	echo "\n\n\n# ----------------------------------------------------------------------"
+	echo "# "$1
+	echo "# ----------------------------------------------------------------------\n"
+}
+
 if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# -----------------------------------------------------------------------------------------
 	# DETERMINE USER
@@ -27,7 +34,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	elif [ $(hostname) = "home-desktop" ]; then
 		user="home-desktop"
 	else
-		echo "ERROR: PC name not recognised, please add or modify users"
+		echo "\n\nERROR: PC name not recognised, please add or modify users\n\n"
 		exit
 	fi
 	
@@ -41,7 +48,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# -----------------------------------------------------------------------------------------
 	# MIRROR PHD DOCUMENTS TO DROPBOX
 	# -----------------------------------------------------------------------------------------
-	echo "\n******** SYNCING PHD DOCUMENTS TO DROPBOX ********\n"
+	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
 	rsync -auvqPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
 
 
@@ -49,35 +56,35 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# MIRROR HOME FOLDER TO USB
 	# -----------------------------------------------------------------------------------------
 	if [ -d /media/USB_WD160GB ]; then
-		echo "\n******** SYNCING DESKTOP TO USB ********\n"
+		notify "SYNCING DESKTOP TO USB"
 		rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ /media/USB_WD160GB/home/"$user"/Desktop | grep -v ".*/$"
 		
-		echo "\n******** SYNCING DOCUMENTS TO USB ********\n"
+		notify "SYNCING DOCUMENTS TO USB"
 		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /media/USB_WD160GB/home/"$user"/Documents | grep -v ".*/$"
 		
-		echo "\n******** SYNCING SCRIPTS TO USB ********\n"
+		notify "SYNCING SCRIPTS TO USB"
 		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/"$user"/scripts | grep -v ".*/$"
 		
-		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
+		notify "SYNCING WORKSPACE TO USB"
 		rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=workspace.excl /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
 	else
-		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
+		echo "\n\nERROR: USB_WD160GB NOT MOUNTED\n\n"
 	fi
 
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
-	echo "\n******** SYNCING DESKTOP TO SERVER ********\n"
+	notify "SYNCING DESKTOP TO SERVER"
 	rsync -auvPh --no-l --stats --delete --filter="protect ~*" /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
 
-	echo "\n******** SYNCING DOCUMENTS TO SERVER ********\n"
+	notify "SYNCING DOCUMENTS TO SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents | grep -v ".*/$"
 
-	echo "\n******** SYNCING SCRIPTS TO SERVER ********\n"
+	notify "SYNCING SCRIPTS TO SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts | grep -v ".*/$"
 
-	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
+	notify "SYNCING WORKSPACE TO SERVER"
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=workspace.excl /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
 fi
 

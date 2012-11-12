@@ -6,7 +6,10 @@
 # This script automatically gets run on shutdown (called by shutdown.sh)
 # -----------------------------------------------------------------------------------------
 
-echo "\n******** BACKING UP MACTVD-GPU SOURCE CODE ********\n"
+echo "\n\n\n# ----------------------------------------------------------------------"
+echo "# BACKING UP MACTVD-GPU SOURCE CODE"
+echo "# ----------------------------------------------------------------------\n"
+
 
 # Backup function: $1 is the backup dir; $2 is the src dir
 backup() {
