@@ -49,7 +49,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	# MIRROR PHD DOCUMENTS TO DROPBOX
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
-	rsync -auvqPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
+	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
 
 
 	# -----------------------------------------------------------------------------------------
