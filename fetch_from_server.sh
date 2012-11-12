@@ -31,7 +31,7 @@ if [ $ans = "y" ]; then
 	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
 
 	echo "\n******** SYNCING WORKSPACE ON SERVER ********\n"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=~/scripts/workspace.excl /home/'$target"/workspace/ /home/$source/workspace" | grep -v ".*/$"
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"
 
 	echo "\n******** SETTING FILE OWNERSHIPS ON SERVER ********\n"
 	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
@@ -48,5 +48,5 @@ if [ $ans = "y" ]; then
 	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
 
 	echo "\n******** RETRIEVING WORKSPACE FROM SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=~/scripts/workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
 fi

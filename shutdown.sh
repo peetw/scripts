@@ -59,7 +59,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 		rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ /media/USB_WD160GB/home/"$user"/scripts | grep -v ".*/$"
 		
 		echo "\n******** SYNCING WORKSPACE TO USB ********\n"
-		rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ --exclude=.default_includes /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
+		rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=~/scripts/workspace.excl /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
 	else
 		echo "\n******** ERROR: USB_WD160GB NOT MOUNTED ********\n"
 	fi
@@ -78,7 +78,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	rsync -auvPh --stats --delete --filter="protect ~*" /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts | grep -v ".*/$"
 
 	echo "\n******** SYNCING WORKSPACE TO SERVER ********\n"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.metadata/ --exclude=.default_includes /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=~/scripts/workspace.excl /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
 fi
 
 if [ "$ans" = "y" ] || [ "$ans" = "s" ]; then

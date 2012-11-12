@@ -2,6 +2,7 @@
 .*project
 .settings
 .depend
+.default_includes
 bin/*
 *.o
 *.mod
