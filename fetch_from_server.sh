@@ -55,5 +55,5 @@ if [ $ans = "y" ]; then
 	rsync -auvPh --stats --delete --filter="protect ~*" $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
 
 	notify "RETRIEVING WORKSPACE FROM SERVER"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
 fi
