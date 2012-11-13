@@ -90,7 +90,19 @@ fi
 
 if [ "$ans" = "y" ] || [ "$ans" = "s" ]; then
 	# -----------------------------------------------------------------------------------------
-	# TURN OFF PC
+	# WAIT UNTIL DROPBOX FINISHED SYNCING THEN TURN OFF PC
 	# -----------------------------------------------------------------------------------------
+	status=$(dropbox status)
+	while test "$status" != "Idle"; do
+		if [ "$status" = "Dropbox isn't running!" ]; then
+			echo "\n\nERROR: Dropbox is not running\n\n"
+			sudo shutdown -h now
+		elif [ "$status" = "Dropbox isn't responding!" ]; then
+			echo "\n\nERROR: Dropbox is not responding\n\n"
+			sudo shutdown -h now
+		fi
+		status=$(dropbox status)
+	done
+		
 	sudo shutdown -h now
 fi
