@@ -36,4 +36,9 @@ done
 
 # Produce summary list of all projects with uncommitted changes
 notify "SUMMARY OF UNCOMMITTED PROJECTS"
-echo "$modified\n"
+
+if [ "$modified" ]; then
+	echo "$modified\n"
+else
+	echo "All projects up to date\n\n"
+fi
