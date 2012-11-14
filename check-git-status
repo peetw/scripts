@@ -23,19 +23,26 @@ for dir in $projects; do
 	
 	cd $dir
 	
-	status=$(git status | grep "nothing to commit")
+	committed=$(git status | grep "nothing to commit")
+	ahead=$(git status | grep "ahead")
 	
-	if [ "$status" ]; then
-		echo "Project up-to-date"
-	else
+	if [ ! "$committed" ] && [ "$ahead" ]; then
 		git status
-		modified=$dir"\n"$modified
+		modified="Project has uncommitted changes and is ahead of origin\n$dir\n\n$modified"
+	elif [ ! "$committed" ]; then
+		git status
+		modified="Project has uncommitted changes\n$dir\n\n$modified"
+	elif [ "$ahead" ]; then
+		git status
+		modified="Project is ahead of origin\n$dir\n\n$modified"
+	else
+		echo "Project up-to-date"
 	fi
 done
 
 
 # Produce summary list of all projects with uncommitted changes
-notify "SUMMARY OF UNCOMMITTED PROJECTS"
+notify "SUMMARY OF MODIFIED PROJECTS"
 
 if [ "$modified" ]; then
 	echo "$modified\n"
