@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# -----------------------------------------------------------------------------------------
+# Checks the status of each project under git version control
+# -----------------------------------------------------------------------------------------
+
+# Verbose notifications
+notify() {
+	echo "\n\n\n# ----------------------------------------------------------------------"
+	echo "# "$1
+	echo "# ----------------------------------------------------------------------\n"
+}
+
+
+# Find all git projects currently active in home folder
+projects="$(find /home/peet/ -name .git -type d | grep -v Dropbox | sed 's/.git//')"
+
+
+# Loop through projects and check status
+for dir in $projects; do
+	
+	notify "CHECKING $dir"
+	
+	cd $dir
+	
+	status=$(git status | grep "nothing to commit")
+	
+	if [ "$status" ]; then
+		echo "Project up-to-date"
+	else
+		git status
+		modified=$dir"\n"$modified
+	fi
+done
+
+
+# Produce summary list of all projects with uncommitted changes
+notify "SUMMARY OF UNCOMMITTED PROJECTS"
+echo "$modified\n"
