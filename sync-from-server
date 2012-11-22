@@ -35,7 +35,7 @@ read ans
 
 if [ $ans = "y" ]; then
 	notify "SYNCING DOCUMENTS ON SERVER"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
+	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
 
 	notify "SYNCING WORKSPACE ON SERVER"
 	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"

@@ -3,6 +3,7 @@
 .settings
 .depend
 .default_includes
+.git/
 bin/*
 *.o
 *.mod
