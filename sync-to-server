@@ -68,7 +68,7 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 		notify "SYNCING WORKSPACE TO USB"
 		rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ /media/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
 	else
-		echo "\n\nERROR: USB_WD160GB NOT MOUNTED\n\n"
+		notify "ERROR: USB_WD160GB NOT MOUNTED"
 	fi
 
 
