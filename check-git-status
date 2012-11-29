@@ -22,10 +22,11 @@ for dir in $projects; do
 	notify "CHECKING $dir"
 	
 	cd $dir
-	
-	committed=$(git status | grep "nothing to commit")
-	ahead=$(git status | grep "ahead")
-	behind=$(git fetch; git status | grep "behind")
+	fetch=$(git fetch --all)
+	status=$(git status)
+	committed=$(echo $status | grep "nothing to commit")
+	ahead=$(echo $status | grep "ahead")
+	behind=$(echo $status | grep "behind")
 	
 	if [ ! "$committed" ] && [ "$ahead" ]; then
 		git status
@@ -37,13 +38,13 @@ for dir in $projects; do
 		git status
 		modified="Project has uncommitted changes\n$dir\n\n$modified"
 	elif [ "$ahead" ]; then
-		git status
+		echo "$status"
 		modified="Project is ahead of origin\n$dir\n\n$modified"
 	elif [ "$behind" ]; then
-		git status
+		echo "$status"
 		modified="Project is behind origin\n$dir\n\n$modified"
 	else
-		echo "Project up-to-date"
+		echo "$status"
 	fi
 done
 
