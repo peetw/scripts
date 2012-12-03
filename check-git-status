@@ -13,7 +13,7 @@ notify() {
 
 
 # Find all git projects currently active in home folder
-projects="$(find /home/peet/ -name .git -type d | grep -v Dropbox | sed 's/.git//')"
+projects="$(find /home/peet/ -name .git -type d | grep -v Dropbox | sed 's/.git//' | sort)"
 
 
 # Loop through projects and check status
