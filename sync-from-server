@@ -4,6 +4,9 @@
 # RETRIEVE DATA FROM SERVER
 #
 # This script retrieves data from the server, optionally mirroring data from other location
+#
+# Usage: sync-from-server $1
+# $1 = 'n' to only do a test run (i.e. rsync -n)
 # -----------------------------------------------------------------------------------------
 
 # Verbose notifications
@@ -30,30 +33,27 @@ fi
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS ON SERVER
 # -----------------------------------------------------------------------------------------
-echo -n "\nTransfer "$target" to "$source" on the server before retrieving? (y/n):  "
-read ans
+notify "SYNCING DOCUMENTS ON SERVER"
+ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
 
-if [ $ans = "y" ]; then
-	notify "SYNCING DOCUMENTS ON SERVER"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
+notify "SYNCING WORKSPACE ON SERVER"
+ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"
 
-	notify "SYNCING WORKSPACE ON SERVER"
-	ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"
+notify "SETTING FILE OWNERSHIPS ON SERVER"
+ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
 
-	notify "SETTING FILE OWNERSHIPS ON SERVER"
-	ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
-fi
 
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS FROM SERVER
 # -----------------------------------------------------------------------------------------
-echo -n "WARNING: Do not run if current work is newer than server! Proceed? (y/n) "
-read ans
-
-if [ $ans = "y" ]; then
-	notify "RETRIEVING DOCUMENTS FROM SERVER"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
-
-	notify "RETRIEVING WORKSPACE FROM SERVER"
-	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+if [ "$1" != "" ]; then
+	test_run="-n"
+else
+	test_run=""
 fi
+
+notify "RETRIEVING DOCUMENTS FROM SERVER"
+rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
+
+notify "RETRIEVING WORKSPACE FROM SERVER"
+rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
