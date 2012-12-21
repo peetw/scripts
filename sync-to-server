@@ -34,16 +34,19 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	elif [ $(hostname) = "home-desktop" ]; then
 		user="home-desktop"
 	else
-		echo "\n\nERROR: PC name not recognised, please add or modify users\n\n"
+		echo "\n\nERROR: PC name not recognised, please add or modify users in this script\n\n"
 		exit
 	fi
 
 
 	# -----------------------------------------------------------------------------------------
-	# MIRROR PHD DOCUMENTS TO DROPBOX
+	# MIRROR DOCUMENTS AND WORKSPACE TO DROPBOX
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
+	
+	notify "SYNCING WORKSPACE TO DROPBOX"
+	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
 
 
 	# -----------------------------------------------------------------------------------------
