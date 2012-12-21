@@ -20,11 +20,11 @@ notify() {
 # DETERMINE USER
 # -----------------------------------------------------------------------------------------
 if [ $(hostname) = "cuda" ]; then
-	source="uni-cuda"
-	target="home-desktop"
-elif [ $(hostname) = "home-desktop" ]; then
-	source="home-desktop"
 	target="uni-cuda"
+	source="home-desktop"
+elif [ $(hostname) = "home-desktop" ]; then
+	target="home-desktop"
+	source="uni-cuda"
 else
 	echo "\n\nERROR: PC name not recognised, please add or modify users\n\n"
 	exit
@@ -34,13 +34,13 @@ fi
 # MIRROR FOLDERS ON SERVER
 # -----------------------------------------------------------------------------------------
 notify "SYNCING DOCUMENTS ON SERVER"
-ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$target"/Documents/ /home/$source/Documents" | grep -v ".*/$"
+ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$source"/Documents/ /home/$target/Documents" | grep -v ".*/$"
 
 notify "SYNCING WORKSPACE ON SERVER"
-ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$target"/scripts/workspace.excl /home/$target/workspace/ /home/$source/workspace" | grep -v ".*/$"
+ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$source"/scripts/workspace.excl /home/$source/workspace/ /home/$target/workspace" | grep -v ".*/$"
 
 notify "SETTING FILE OWNERSHIPS ON SERVER"
-ssh root@peet-server.no-ip.org "chown $source:$source -R /home/$source/"
+ssh root@peet-server.no-ip.org "chown $target:$target -R /home/$target/"
 
 
 # -----------------------------------------------------------------------------------------
@@ -53,7 +53,7 @@ else
 fi
 
 notify "RETRIEVING DOCUMENTS FROM SERVER"
-rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ $source@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
+rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ $target@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
 
 notify "RETRIEVING WORKSPACE FROM SERVER"
-rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $source@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $target@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
