@@ -1,0 +1,10 @@
+#!/bin/sh
+
+# -----------------------------------------------------------------------------------------
+# Loop through all PDF papers and update metadata title
+# -----------------------------------------------------------------------------------------
+
+# Loop through all pdf papers
+PAPERS=$(find /home/peet/Documents/Papers/ -name *.pdf -type f | sort)
+
+#exiftool -Title=$(basename "$file") -overwrite_original "$file"
