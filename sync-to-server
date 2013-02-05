@@ -8,7 +8,8 @@
 
 # Prompt for option
 menu() {
-	echo -n "Shutdown (s), backup to server (b), or backup and then shut down (y)?  "
+	echo "Options\n---------"
+	echo -n "Shutdown (s)\nBackup to server (b)\nBackup and then restart (r)\nBackup and then shut down (y)\n---------\nSelect: "
 	read ans
 
 	if [ "$ans" != "y" ] && [ "$ans" != "b" ] && [ "$ans" != "s" ]; then
@@ -25,7 +26,7 @@ notify() {
 	echo "# ----------------------------------------------------------------------\n"
 }
 
-if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
+if [ "$ans" = "b" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# DETERMINE USER
 	# -----------------------------------------------------------------------------------------
@@ -85,21 +86,26 @@ if [ "$ans" = "y" ] || [ "$ans" = "b" ]; then
 	rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
 fi
 
-if [ "$ans" = "y" ] || [ "$ans" = "s" ]; then
+if [ "$ans" = "s" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# WAIT UNTIL DROPBOX FINISHED SYNCING THEN TURN OFF PC
 	# -----------------------------------------------------------------------------------------
+	opt="-h"
+	if [ "$ans" = "r" ]; then
+		opt="-r"
+	fi
+
 	status=$(dropbox status)
 	while test "$status" != "Idle"; do
 		if [ "$status" = "Dropbox isn't running!" ]; then
 			echo "\n\nERROR: Dropbox is not running\n\n"
-			sudo shutdown -h now
+			sudo shutdown $opt now
 		elif [ "$status" = "Dropbox isn't responding!" ]; then
 			echo "\n\nERROR: Dropbox is not responding\n\n"
-			sudo shutdown -h now
+			sudo shutdown $opt now
 		fi
 		status=$(dropbox status)
 	done
-		
-	sudo shutdown -h now
+
+	sudo shutdown $opt now
 fi
