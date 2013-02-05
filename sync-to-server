@@ -12,7 +12,7 @@ menu() {
 	echo -n "Shutdown (s)\nBackup to server (b)\nBackup and then restart (r)\nBackup and then shut down (y)\n---------\nSelect: "
 	read ans
 
-	if [ "$ans" != "y" ] && [ "$ans" != "b" ] && [ "$ans" != "s" ]; then
+	if [ "$ans" != "s" ] && [ "$ans" != "b" ] && [ "$ans" != "r" ] && [ "$ans" != "y" ]; then
 		echo "\nERROR: Incorrect option\n"
 		menu
 	fi
