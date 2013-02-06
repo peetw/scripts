@@ -53,7 +53,7 @@ else
 fi
 
 notify "RETRIEVING DOCUMENTS FROM SERVER"
-rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ $target@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
+rsync $test_run -auvPhz --progress --stats --delete --filter="protect ~*" --exclude=.git/ $target@peet-server.no-ip.org:~/Documents/ /home/peet/Documents #| grep -v ".*/$"
 
 notify "RETRIEVING WORKSPACE FROM SERVER"
-rsync $test_run -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $target@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+rsync $test_run -auvPhz --progress --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $target@peet-server.no-ip.org:~/workspace/ /home/peet/workspace #| grep -v ".*/$"
