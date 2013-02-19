@@ -1,0 +1,53 @@
+#!/bin/sh
+
+# -----------------------------------------------------------------------------------------
+# Remove colours from image
+#
+# find . -type f -name '*[h|t|p].jpg' -exec sh -c './remove-colour.sh "$0"' '{}' \;
+# -----------------------------------------------------------------------------------------
+
+if [ $# -ne 1 ]; then
+    echo
+    echo "Usage: $(basename $0) INPUT_FILE"
+    echo
+    echo "  This script uses GIMP to remove colours from INPUT_FILE."
+    echo "  Requires remove-colour.scm to be installed in GIMP's"
+    echo "  scripts directory (typically ~/.gimp-x.x/scripts/)."
+    echo
+    exit 1
+fi
+
+echo "\n\nProcessing: $1"
+
+# Append suffix to output filename
+OUT="${1%.*}_mod.jpg"
+
+# List of general arguments for GIMP script
+SELECT_TYPE="CHANNEL-OP-REPLACE"
+ANTI_ALIAS="TRUE"
+FEATHER="FALSE"
+RADIUS_X="0.0"
+RADIUS_Y="0.0"
+SAMPLE_MERGED="FALSE"
+SELECT_TRANSPARENT="TRUE"
+SELECT_CHANNEL="SELECT-CRITERION-B"
+
+OPT="$SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL"
+
+# Remove light blue
+COLOUR="#89a0b0"
+THRESHOLD="75"
+
+gimp -i -b "(remove-colour \"$1\" \"$OUT\" \"$COLOUR\" $THRESHOLD $OPT)" -b '(gimp-quit TRUE)'
+
+# Remove grey blue
+COLOUR="#8c9592"
+THRESHOLD="40"
+
+gimp -i -b "(remove-colour \"$OUT\" \"$OUT\" \"$COLOUR\" $THRESHOLD $OPT)" -b '(gimp-quit TRUE)'
+
+# Remove white
+COLOUR="#ffffff"
+THRESHOLD="40"
+
+gimp -i -b "(remove-colour \"$OUT\" \"$OUT\" \"$COLOUR\" $THRESHOLD $OPT)" -b '(gimp-quit TRUE)'
