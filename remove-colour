@@ -4,8 +4,9 @@
 # ==============================================================================
 # PROCESS HYDRALAB TREE PHOTOS TO REMOVE BACKGROUND COLOURS / OBJECTS
 #
-# 	Requires 'remove-colour.scm' and 'remove-colour-contiguous.scm' to be
-# 	placed in GIMP's scripts directory (typically ~/.gimp-x.x/scripts/).
+# 	Uses GIMP's command line interface to batch process Hydralab photos.
+#	See GIMP > 'Help' > 'Procedure browser' for more information on the
+#	commands used here.
 #
 #	$1 - Species (A|P|S), can be combined i.e. 'AP' (default is all species)
 # ==============================================================================
@@ -14,7 +15,7 @@
 # Main photo directory
 DIR="/home/peet/photos"
 
-# List of general arguments for GIMP script
+# List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
 ANTI_ALIAS="TRUE"
 FEATHER="FALSE"
@@ -22,65 +23,99 @@ RADIUS_X="0.0"
 RADIUS_Y="0.0"
 SAMPLE_MERGED="FALSE"
 SELECT_TRANSPARENT="TRUE"
-SELECT_CHANNEL=""
+
+# Global var to hold dynamic list of GIMP commands
+OPERATIONS=""
 
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
 #
-#	$1 - Input file
-#	$2 - Output file
-#	$3 - Colour (in hex)
-#	$4 - Threshold (0-255)
-#	$5 - Channel (R|G|B) (default is composite)
+#	$1 - Colour (in hex)
+#	$2 - Threshold (0-255)
+#	$3 - Channel (C|R|G|B)
 # ==============================================================================
-colourSelect() {
+removeColour() {
 	# Get colour channel to process
-	if [ "$5" = 'R' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-R"
-	elif [ "$5" = 'G' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-G"
-	elif [ "$5" = 'B' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-B"
-	else
+	local SELECT_CHANNEL=""
+	if [ "$3" = 'C' ]; then
 		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+	elif [ "$3" = 'R' ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-R"
+	elif [ "$3" = 'G' ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-G"
+	elif [ "$3" = B ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-B"
 	fi
 	
-	# Combine GIMP args
-	OPT="$SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL"
-
-	# Run gimp script
-	gimp -i -b "(remove-colour \"$1\" \"$2\" \"$3\" $4 $OPT)" -b '(gimp-quit TRUE)' 2>/dev/null
+	# Select specified colour
+	OPERATIONS="$OPERATIONS (gimp-by-color-select-full drawable \"$1\" $2 $SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL)"
+	
+	# Fill in selection with white
+	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
 }
 
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP FUZZY SELECT
 #
-#	$1 - Input file
-#	$2 - Output file
-#	$3 - X co-ordinate
-#	$4 - Y co-ordinate
-#	$5 - Threshold (0-255)
-#	$6 - Channel (R|G|B) (default is composite)
+#	$1 - X co-ordinate
+#	$2 - Y co-ordinate
+#	$3 - Threshold (0-255)
+#	$4 - Channel (C|R|G|B)
 # ==============================================================================
-fuzzySelect() {
+removeRegion() {
 	# Get colour channel to process
-	if [ "$6" = 'R' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-R"
-	elif [ "$6" = 'G' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-G"
-	elif [ "$6" = 'B' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-B"
-	else
+	local SELECT_CHANNEL=""
+	if [ "$4" = 'C' ]; then
 		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+	elif [ "$4" = 'R' ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-R"
+	elif [ "$4" = 'G' ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-G"
+	elif [ "$4" = B ]; then
+		SELECT_CHANNEL="SELECT-CRITERION-B"
 	fi
 	
-	# Combine GIMP args
-	OPT="$SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL"
+	# Select specified contiguous colour region
+	OPERATIONS="$OPERATIONS (gimp-fuzzy-select-full drawable $1 $2 $3 $SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL)"
+	
+	# Fill in selection with white
+	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
+}
+
+
+# ==============================================================================
+# RUN GIMP USING LIST OF PREVIOUSLY GENERATED COMMANDS
+#
+#	$1 - Input file
+#	$2 - List of GIMP commands
+# ==============================================================================
+runGimp() {
+	# Notify
+	echo -n "  Processing: $(basename $1)"
+	
+	# Load image
+	local CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$1\" \"$1\")))"
+	
+	# Get drawable
+	CMD="$CMD (drawable (car (gimp-image-get-active-layer image))) )"
+	
+	# Previously specified commands
+	CMD="$CMD $2"
+	
+	# Save image
+	local OUT="${1%.*}_mod.jpg"
+	CMD="$CMD (gimp-file-save RUN-NONINTERACTIVE image drawable \"$OUT\" \"$OUT\")"
+	
+	# Close image
+	CMD="$CMD (gimp-image-delete image) )"
 	
 	# Run gimp script
-	gimp -i -b "(remove-colour-contiguous \"$1\" \"$2\" $3 $4 $5 $OPT)" -b '(gimp-quit TRUE)' 2>/dev/null
+	gimp -i -b "$CMD" -b '(gimp-quit TRUE)' 2>/dev/null
+	
+	# Reset list of GIMP commands
+	OPERATIONS=""
 }
 
 
@@ -88,68 +123,76 @@ fuzzySelect() {
 # ALNUS
 # ==============================================================================
 if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
-	# A1
-#	IN="$DIR/A1/A1_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#89a0b0' '65' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#8c9592' '60' 'B'	# Grey blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+	# Notify
+	echo "\n----------------------------------------"
+	echo " ALNUS"
+	echo "----------------------------------------\n"
 
-#	IN="$DIR/A1/A1_2-east.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#556a6d' '30' 'B'	# Grey blue
-#	colourSelect "$OUT" "$OUT" '#7d9ba6' '30' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
-#	fuzzySelect  "$OUT" "$OUT" '85' '245' '15' 'C'
-#	fuzzySelect  "$OUT" "$OUT" '95' '480' '30' 'C'
+#	# A1
+#	removeColour '#89a0b0' 65 B	# Light blue
+#	removeColour '#8c9592' 60 B	# Grey blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A1/A1_1-north.jpg" "$OPERATIONS"
 
-#	IN="$DIR/A1/A1_3-south.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#89a0b0' '65' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#8c9592' '60' 'B'	# Grey blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+#	removeColour '#556a6d' 30 B	# Grey blue
+#	removeColour '#7d9ba6' 30 B	# Light blue
+#	removeColour '#ffffff' 60 C	# White
+#	removeRegion 85 245 15 C	#
+#	removeRegion 95 480 30 C	#
+#	runGimp "$DIR/A1/A1_2-east.jpg" "$OPERATIONS"
 
-#	IN="$DIR/A1/A1_4-west.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#89a0b0' '65' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#8c9592' '60' 'B'	# Grey blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+#	removeColour '#89a0b0' 65 B	# Light blue
+#	removeColour '#8c9592' 60 B	# Grey blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A1/A1_3-south.jpg" "$OPERATIONS"
 
-#	IN="$DIR/A1/A1_5-top.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#e1e1e3' '40' 'C'	# Grey
-#	colourSelect "$OUT" "$OUT" '#b49b25' '40' 'C'	# Yellow
-#	fuzzySelect  "$OUT" "$OUT" '135' '545' '30' 'C'	#
-#	fuzzySelect  "$OUT" "$OUT" '1900' '525' '15' 'C' #
-#	fuzzySelect  "$OUT" "$OUT" '1970' '730' '30' 'C' #
-#	fuzzySelect  "$OUT" "$OUT" '1970' '970' '30' 'C' # 
-#	fuzzySelect  "$OUT" "$OUT" '1970' '1130' '30' 'C' # 
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
-	
-	
+#	removeColour '#89a0b0' 65 B	# Light blue
+#	removeColour '#8c9592' 60 B	# Grey blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A1/A1_4-west.jpg" "$OPERATIONS"
+
+#	removeColour '#e1e1e3' 40 C	# Grey
+#	removeColour '#b49b25' 40 C	# Yellow
+#	removeRegion 135 545 30 C	#
+#	removeRegion 1900 525 15 C	#
+#	removeRegion 1970 730 30 C	#
+#	removeRegion 1970 970 30 C	# 
+#	removeRegion 1970 1130 30 C	# 
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A1/A1_5-top.jpg" "$OPERATIONS"
+		
 	# A2
-
-
-	# A3
-#	IN="$DIR/A3/A3_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#6c8893' '40' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
-
-
-	# A4
-#	IN="$DIR/A4/A4_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#6c8893' '40' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
-
-	# A5
-#	IN="$DIR/A5/A5_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#6c8893' '50' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+	removeColour '#597988' 20 C	# Light blue
+	removeColour '#415b5c' 20 C	# Dark blue
+	removeColour '#c3c1c4' 30 C	# Grey
+	removeColour '#21271b' 30 C	# Dark green
+	removeRegion 850 1150 20 C	#
+	removeRegion 700 1160 20 C	# 
+	removeRegion 1510 1270 40 C	# 
+	removeRegion 1384 1514 50 C	# 
+	removeRegion 140 810 50 C	# 
+	removeColour '#94a3aa' 30 C	# Light blue
+	removeColour '#9babb0' 20 B	# Dark blue
+	removeRegion 800 2090 15 C	# 
+	removeRegion 880 2110 15 C	# 
+	removeRegion 860 2460 25 C	# 
+	removeColour '#ffffff' 70 C	# White
+	runGimp "$DIR/A2/A2_1-north.jpg" "$OPERATIONS"
 	
-echo # placeholder	
+#	# A3
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A3/A3_1-north.jpg" "$OPERATIONS"
+
+#	# A4
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/A4/A4_1-north.jpg" "$OPERATIONS"
+
+#	# A5
+#	removeColour '#6c8893' 50 B	# Light blue
+#	removeColour '#ffffff' 60 C	# White	
+#	runGimp "$DIR/A5/A5_1-north.jpg" "$OPERATIONS"
 fi
 
 
@@ -157,73 +200,117 @@ fi
 # POPULUS
 # ==============================================================================
 if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
-	# P1
-#	IN="$DIR/P1/P1_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#898989' '20' 'C'	# Drak grey
-#	colourSelect "$OUT" "$OUT" '#abadac' '20' 'C'	# Light grey
-#	fuzzySelect  "$OUT" "$OUT" '520' '1690' '6' 'C' # 
-#	fuzzySelect  "$OUT" "$OUT" '547' '1094' '10' 'C' # 
-#	fuzzySelect  "$OUT" "$OUT" '415' '1810' '15' 'C' # 
-#	fuzzySelect  "$OUT" "$OUT" '410' '1870' '15' 'C' # 
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+	# Notify
+	echo "\n----------------------------------------"
+	echo " POPULUS"
+	echo "----------------------------------------\n"
+
+#	# P1
+#	removeColour '#898989' 20 C	# Drak grey
+#	removeColour '#abadac' 20 C	# Light grey
+#	removeRegion  520 1690 6 C	# 
+#	removeRegion  547 1094 10 C	# 
+#	removeRegion  415 1810 15 C	# 
+#	removeRegion  410 1870 15 C	# 
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/P1/P1_1-north.jpg" "$OPERATIONS"
 	
 	# P2
+	removeColour '#44606b' 15 C	# Dark blue
+	removeColour '#304546' 20 C	# Dark blue
+	removeColour '#c0bec3' 20 C	# Light grey
+	removeColour '#9a9899' 20 C	# Dark grey
+	removeRegion  500 1670 25 C	# 
+	removeRegion  540 1670 25 C	# 
+	removeRegion  570 1350 30 C	# 
+	removeRegion  110 1050 30 C	# 
+	removeRegion  30 1080 15 C	# 
+	removeRegion  450 1450 20 C	# 
+	removeRegion  410 1400 8 C	# 
+	removeRegion  440 1400 15 C	# 
+	removeRegion  430 1340 15 C	# 
+	removeRegion  450 1330 15 C	# 
+	removeRegion  280 1085 20 C	# 
+	removeRegion  30 1000 15 C	# 
+	removeRegion  30 1030 15 C	# 
+	removeRegion  460 1480 25 C	# 
+	removeRegion  385 1440 35 C	# 
+	removeRegion  435 1500 50 C	# 
+	removeColour '#252b1d' 20 C	# Dark green
+	removeRegion  1050 1240 10 C	# 
+	removeRegion  950 1250 10 C	# 
+	removeRegion  1045 1190 10 C	# 
+	removeColour '#dbd9e3' 30 C	# Purple grey
+	removeColour '#ffffff' 60 C	# White
+	runGimp "$DIR/P2/P2_1-north.jpg" "$OPERATIONS"
 
+#	# P3
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60 C	# White
+#	runGimp "$DIR/P3/P3_1-north.jpg" "$OPERATIONS"
 
-	# P3
-#	IN="$DIR/P3/P3_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#6c8893' '40' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
-
-	# P4
-echo # placeholder
+#	# P4
+#	runGimp "$DIR/P4/P4_1-north.jpg" "$OPERATIONS"
 fi
 
 # ==============================================================================
 # SALIX
 # ==============================================================================
 if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
+	# Notify
+	echo "\n----------------------------------------"
+	echo " SALIX"
+	echo "----------------------------------------\n"
+	
 	# S1
-#	IN="$DIR/S1/S1_1-north.jpg"
-#	OUT="${IN%.*}_mod.jpg"
-#	colourSelect "$IN"  "$OUT" '#6c8893' '40' 'B'	# Light blue
-#	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60 C	# White
+	runGimp "$DIR/S1/S1_1-north.jpg" "$OPERATIONS"
 
 	# S2
-	IN="$DIR/S2/S2_1-north.jpg"
-	OUT="${IN%.*}_mod.jpg"
-	colourSelect "$IN"  "$OUT" '#6c8893' '40' 'B'	# Light blue
-	colourSelect "$OUT" "$OUT" '#ffffff' '60' 'C'	# White
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60 C	# White
+	runGimp "$DIR/S2/S2_1-north.jpg" "$OPERATIONS"
 
 	# S3
-
+	runGimp "$DIR/S3/S3_1-north.jpg" "$OPERATIONS"
 
 	# S4
-
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60 C	# White
+	removeRegion 140 720 55 C	#
+	removeRegion 140 770 20 C	#
+	runGimp "$DIR/S4/S4_1-north.jpg" "$OPERATIONS"
 
 	# S5
-
+	runGimp "$DIR/S5/S5_1-north.jpg" "$OPERATIONS"
 
 	# S6
-
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60 C	# White
+	removeRegion 140 720 55 C	#
+	removeRegion 140 770 20 C	#
+	runGimp "$DIR/S6/S6_1-north.jpg" "$OPERATIONS"
 
 	# S7
-
+	removeColour '#899b9f' 40 B	# Light blue
+	removeColour '#ffffff' 50 C	# White
+	runGimp "$DIR/S7/S7_1-north.jpg" "$OPERATIONS"
 
 	# S8
-
+	removeColour '#899b9f' 40 B	# Light blue
+	removeColour '#ffffff' 50 C	# White
+	runGimp "$DIR/S8/S8_1-north.jpg" "$OPERATIONS"
 
 	# S9
-
+	runGimp "$DIR/S9/S9_1-north.jpg" "$OPERATIONS"
 
 	# S10
-
+	runGimp "$DIR/S10/S10_1-north.jpg" "$OPERATIONS"
 
 	# S11
-
+	runGimp "$DIR/S11/S11_1-north.jpg" "$OPERATIONS"
 
 	# S12
-echo # placeholder
+	runGimp "$DIR/S12/S12_1-north.jpg" "$OPERATIONS"
 fi
