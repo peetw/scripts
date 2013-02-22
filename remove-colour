@@ -27,6 +27,9 @@ SELECT_TRANSPARENT="TRUE"
 # Global var to hold dynamic list of GIMP commands
 OPERATIONS=""
 
+# Notes
+# convert $IMG.jpg -format %c histogram:info: | sort -nr > $IMG.txt
+# awk 'NR > 1 {SUM+=$1} END {print SUM}' $IMG.txt
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
