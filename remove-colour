@@ -168,103 +168,124 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	echo "# --------------------------------------\n"
 
 	# A1
-#	removeColour '#89a0b0' 65 B	# Light blue
-#	removeColour '#8c9592' 60 B	# Grey blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A1/A1_1-north.jpg"
+	removeColour '#89a0b0' 65 B	# Light blue
+	removeColour '#8c9592' 60 B	# Grey blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A1/A1_1-north.jpg"
 
-#	removeColour '#556a6d' 30 B	# Grey blue
-#	removeColour '#7d9ba6' 30 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	removeRegion 85 245 15
-#	removeRegion 95 480 30
-#	runGimp "$DIR/A1/A1_2-east.jpg"
+	removeColour '#556a6d' 30 B	# Grey blue
+	removeColour '#7d9ba6' 30 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	removeRegion 85 245 15
+	removeRegion 95 480 30
+	runGimp "$DIR/A1/A1_2-east.jpg"
 
-#	removeColour '#89a0b0' 65 B	# Light blue
-#	removeColour '#8c9592' 60 B	# Grey blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A1/A1_3-south.jpg"
+	removeColour '#89a0b0' 65 B	# Light blue
+	removeColour '#8c9592' 60 B	# Grey blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A1/A1_3-south.jpg"
 
-#	removeColour '#89a0b0' 65 B	# Light blue
-#	removeColour '#8c9592' 60 B	# Grey blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A1/A1_4-west.jpg"
+	removeColour '#89a0b0' 65 B	# Light blue
+	removeColour '#8c9592' 60 B	# Grey blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A1/A1_4-west.jpg"
 
-#	removeColour '#e1e1e3' 40	# Grey
-#	removeColour '#b49b25' 40	# Yellow
-#	removeRegion 135 545 30
-#	removeRegion 1900 525 15
-#	removeRegion 1970 730 30
-#	removeRegion 1970 970 30
-#	removeRegion 1970 1130 30
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A1/A1_5-top.jpg"
+	removeColour '#e1e1e3' 40	# Grey
+	removeColour '#b49b25' 40	# Yellow
+	removeRegion 135 545 30
+	removeRegion 1900 525 15
+	removeRegion 1970 730 30
+	removeRegion 1970 970 30
+	removeRegion 1970 1130 30
+	removeRegion 905 1082 30
+	removeRegion 1137 763 30
+	removeRegion 1137 783 30
+	removeRegion 1160 760 30
+	removeRegion 1136 800 30
+	removeRegion 1160 810 30
+	removeRegion 1150 860 30
+	removeRegion 1155 780 25
+	removeRegion 1467 1075 30
+	removeRegion 1452 1076 40
+	removeRegion 1390 1065 40
+	removeRegion 1348 1071 10
+	removeRegion 1204 1078 15
+	removeRegion 1163 1220 10
+	removeRegion 1140 1165 15
+	removeRegion 1097 1083 10
+	removeRegion 1038 1086 6
+	removeRegion 1156 1004 10
+	removeRegion 1158 1042 10
+	removeRegion 1155 925 15
+	removeRegion 1830 490 50
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A1/A1_5-top.jpg"
 		
 	# A2
-#	removeColour '#cfcdce' 40	# Light grey
-#	removeColour '#53717b' 25 C N	# Light blue
-#	removeColour '#455a5d' 15 C N	# Darker blue
-#	removeColour '#364947' 15 C N	# Green blue
-#	removeColour '#16190e' 30 C N	# Dark green
-#	removeRegion 1420 1320 25
-#	removeRegion 1200 1320 25
-#	removeRegion 800 1150 15
-#	removeRegion 700 1150 10
-#	removeRegion 700 1120 10
-#	removeRegion 333 1670 40
-#	removeRegion 1380 1500 20
-#	removeColour '#ffffff' 30	# White
-#	runGimp "$DIR/A2/A2_1-north.jpg"
+	removeColour '#cfcdce' 40	# Light grey
+	removeColour '#53717b' 25 C N	# Light blue
+	removeColour '#455a5d' 15 C N	# Darker blue
+	removeColour '#364947' 15 C N	# Green blue
+	removeColour '#16190e' 30 C N	# Dark green
+	removeRegion 1420 1320 25
+	removeRegion 1200 1320 25
+	removeRegion 800 1150 15
+	removeRegion 700 1150 10
+	removeRegion 700 1120 10
+	removeRegion 333 1670 40
+	removeRegion 1380 1500 20
+	removeColour '#ffffff' 30	# White
+	runGimp "$DIR/A2/A2_1-north.jpg"
 
-#	removeColour '#cfcdce' 40	# Light grey
-#	removeColour '#53717b' 25 C N	# Light blue
-#	removeColour '#455a5d' 15 C N	# Darker blue
-#	removeColour '#364947' 15 C N	# Green blue
-#	removeColour '#656660' 5	# Dark grey
-#	removeRegion 1070 1550 30
-#	removeColour '#ffffff' 30	# White
-#	runGimp "$DIR/A2/A2_2-east.jpg"
+	removeColour '#cfcdce' 40	# Light grey
+	removeColour '#53717b' 25 C N	# Light blue
+	removeColour '#455a5d' 15 C N	# Darker blue
+	removeColour '#364947' 15 C N	# Green blue
+	removeColour '#656660' 5	# Dark grey
+	removeRegion 1070 1550 30
+	removeColour '#ffffff' 30	# White
+	runGimp "$DIR/A2/A2_2-east.jpg"
 
-#	removeColour '#cfcdce' 40	# Light grey
-#	removeColour '#53717b' 25 C N	# Light blue
-#	removeColour '#455a5d' 15 C N	# Darker blue
-#	removeColour '#364947' 15 C N	# Green blue
-#	removeRegion 200 1200 30
-#	removeRegion 240 1040 30
-#	removeRegion 200 1070 15
-#	removeRegion 377 1070 20
-#	removeRegion 66 1136 20
-#	removeRegion 62 1230 20
-#	removeRegion 345 1550 13
-#	removeRegion 250 1470 15
-#	removeRegion 370 1300 15
-#	removeRegion 170 1420 75
-#	removeColour '#5c5d58' 10 C N
-#	removeRegion 1630 1030 20
-#	removeRegion 1720 1000 20
-#	removeRegion 1852 837 20
-#	removeRegion 1690 946 20
-#	removeRegion 1740 854 20
-#	removeRegion 1670 913 30
-#	removeRegion 1670 875 30
-#	removeColour '#ffffff' 80	# White
-#	runGimp "$DIR/A2/A2_3-south.jpg"
+	removeColour '#cfcdce' 40	# Light grey
+	removeColour '#53717b' 25 C N	# Light blue
+	removeColour '#455a5d' 15 C N	# Darker blue
+	removeColour '#364947' 15 C N	# Green blue
+	removeRegion 200 1200 30
+	removeRegion 240 1040 30
+	removeRegion 200 1070 15
+	removeRegion 377 1070 20
+	removeRegion 66 1136 20
+	removeRegion 62 1230 20
+	removeRegion 345 1550 13
+	removeRegion 250 1470 15
+	removeRegion 370 1300 15
+	removeRegion 170 1420 75
+	removeColour '#5c5d58' 10 C N
+	removeRegion 1630 1030 20
+	removeRegion 1720 1000 20
+	removeRegion 1852 837 20
+	removeRegion 1690 946 20
+	removeRegion 1740 854 20
+	removeRegion 1670 913 30
+	removeRegion 1670 875 30
+	removeColour '#ffffff' 80	# White
+	runGimp "$DIR/A2/A2_3-south.jpg"
 
-#	removeColour '#cfcdce' 40	# Light grey
-#	removeColour '#53717b' 25 C N	# Light blue
-#	removeColour '#455a5d' 15 C N	# Darker blue
-#	removeColour '#364947' 15 C N	# Green blue
-#	removeColour '#656660' 5	# Dark grey
-#	removeRegion 600 1270 80
-#	removeRegion 100 1360 15
-#	removeRegion 120 1410 15
-#	removeRegion 60 1760 15
-#	removeRegion 60 1805 15
-#	removeRegion 100 1810 15
-#	removeRegion 100 1780 15
-#	removeRegion 100 1720 15	
-#	removeColour '#ffffff' 80	# White
-#	runGimp "$DIR/A2/A2_4-west.jpg"
+	removeColour '#cfcdce' 40	# Light grey
+	removeColour '#53717b' 25 C N	# Light blue
+	removeColour '#455a5d' 15 C N	# Darker blue
+	removeColour '#364947' 15 C N	# Green blue
+	removeColour '#656660' 5	# Dark grey
+	removeRegion 600 1270 80
+	removeRegion 100 1360 15
+	removeRegion 120 1410 15
+	removeRegion 60 1760 15
+	removeRegion 60 1805 15
+	removeRegion 100 1810 15
+	removeRegion 100 1780 15
+	removeRegion 100 1720 15	
+	removeColour '#ffffff' 80	# White
+	runGimp "$DIR/A2/A2_4-west.jpg"
 
 	removeColour '#c1c0c5' 50 C N	# Grey
 	removeColour '#6d629a' 29 C N	# Purple
@@ -297,135 +318,142 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 2366 1320 40
 	removeRegion 2210 1560 10
 	removeRegion 2260 1470 10
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	removeRegion 
-	
-	removeColour '#ffffff' 80	# White
+	removeRegion 2220 1083 10
+	removeRegion 2343 1124 10
+	removeRegion 2286 1203 10
+	removeRegion 2230 1472 10
+	removeRegion 2400 1020 20
+	removeRegion 2305 1420 50
+	removeRegion 2270 1455 50
+	removeRegion 2311 1633 50
+	removeRegion 2435 1600 60
+	removeRegion 1720 1640 60
+	removeRegion 217 190 50
+	removeRegion 210 176 56
+	removeRegion 1110 1600 40
+	removeRegion 1041 1594 25
+	removeRegion 1050 1600 25
+	removeRegion 1060 1592 10
+	removeRegion 1342 1286 30
+	removeRegion 1351 1313 30
+	removeRegion 1194 1594 10
+	removeRegion 1306 1582 10
+	removeRegion 1322 1584 10
+	removeRegion 1518 1586 14
+	removeRegion 1334 1562 10
+	removeRegion 1336 1638 15
+	removeColour '#ffffff' 90	# White
 	runGimp "$DIR/A2/A2_5-top.jpg"
 
-#	# A3
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A3/A3_1-north.jpg"
+	# A3
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A3/A3_1-north.jpg"
 
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A3/A3_3-south.jpg"
-#	
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A3/A3_4-west.jpg"
-#	
-#	removeColour '#adafae' 40	# Grey
-#	removeRegion 160 120 50
-#	removeRegion 20 775 30  
-#	removeRegion 45 1175 20 
-#	removeRegion 530 730 37 
-#	removeRegion 850 500 35 
-#	removeRegion 1050 750 30 
-#	removeRegion 840 1010 30 
-#	removeRegion 715 730 10 
-#	removeRegion 740 730 5 
-#	removeRegion 850 670 10 
-#	removeRegion 835 540 10 
-#	removeRegion 960 750 10 
-#	removeRegion 1040 760 10 
-#	removeRegion 820 850 5 
-#	removeRegion 840 950 10 
-#	removeColour '#ffffff' 80	# White
-#	runGimp "$DIR/A3/A3_5-top.jpg"
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A3/A3_3-south.jpg"
+	
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A3/A3_4-west.jpg"
+	
+	removeColour '#adafae' 40	# Grey
+	removeRegion 160 120 50
+	removeRegion 20 775 30  
+	removeRegion 45 1175 20 
+	removeRegion 530 730 37 
+	removeRegion 850 500 35 
+	removeRegion 1050 750 30 
+	removeRegion 840 1010 30 
+	removeRegion 715 730 10 
+	removeRegion 740 730 5 
+	removeRegion 850 670 10 
+	removeRegion 835 540 10 
+	removeRegion 960 750 10 
+	removeRegion 1040 760 10 
+	removeRegion 820 850 5 
+	removeRegion 840 950 10 
+	removeColour '#ffffff' 80	# White
+	runGimp "$DIR/A3/A3_5-top.jpg"
 
-#	# A4
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A4/A4_1-north.jpg"
+	# A4
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A4/A4_1-north.jpg"
 
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A4/A4_2-east.jpg"
-#	
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A4/A4_3-south.jpg"
-#	
-#	removeColour '#6c8893' 40 B	# Light blue
-#	removeColour '#ffffff' 60	# White
-#	runGimp "$DIR/A4/A4_4-west.jpg"
-#	
-#	removeColour '#c2c2c4' 40	# Grey
-#	removeRegion 260 40 15
-#	removeRegion 640 880 10 
-#	removeRegion 545 1115 8 
-#	removeRegion 635 1225 10 
-#	removeRegion 807 1134 10 
-#	removeRegion 470 1115 10 
-#	removeRegion 337 1127 20 
-#	removeRegion 385 1110 20 
-#	removeRegion 331 1119 10 
-#	removeRegion 530 1130 15 
-#	removeRegion 320 1170 20 
-#	removeRegion 622 1160 20 
-#	removeRegion 660 1155 20 
-#	removeRegion 850 1120 20 
-#	removeRegion 905 1128 75 
-#	removeRegion 626 1020 5 
-#	removeColour '#ffffff' 80	# White
-#	runGimp "$DIR/A4/A4_5-top.jpg"
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A4/A4_2-east.jpg"
+	
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A4/A4_3-south.jpg"
+	
+	removeColour '#6c8893' 40 B	# Light blue
+	removeColour '#ffffff' 60	# White
+	runGimp "$DIR/A4/A4_4-west.jpg"
+	
+	removeColour '#c2c2c4' 40	# Grey
+	removeRegion 260 40 15
+	removeRegion 640 880 10 
+	removeRegion 545 1115 8 
+	removeRegion 635 1225 10 
+	removeRegion 807 1134 10 
+	removeRegion 470 1115 10 
+	removeRegion 337 1127 20 
+	removeRegion 385 1110 20 
+	removeRegion 331 1119 10 
+	removeRegion 530 1130 15 
+	removeRegion 320 1170 20 
+	removeRegion 622 1160 20 
+	removeRegion 660 1155 20 
+	removeRegion 850 1120 20 
+	removeRegion 905 1128 75 
+	removeRegion 626 1020 5 
+	removeColour '#ffffff' 80	# White
+	runGimp "$DIR/A4/A4_5-top.jpg"
 
-#	# A5
-#	removeColour '#6a8286' 35 B	# Light blue
-#	removeColour '#ffffff' 100	# White	
-#	runGimp "$DIR/A5/A5_1-north.jpg"
-#	
-#	removeColour '#6c7d87' 30 B	# Light blue
-#	removeColour '#ffffff' 80	# White	
-#	runGimp "$DIR/A5/A5_2-east.jpg"
-#	
-#	removeColour '#6c7d87' 30 B	# Light blue
-#	removeColour '#ffffff' 80	# White	
-#	runGimp "$DIR/A5/A5_3-south.jpg"
+	# A5
+	removeColour '#6a8286' 35 B	# Light blue
+	removeColour '#ffffff' 100	# White	
+	runGimp "$DIR/A5/A5_1-north.jpg"
+	
+	removeColour '#6c7d87' 30 B	# Light blue
+	removeColour '#ffffff' 80	# White	
+	runGimp "$DIR/A5/A5_2-east.jpg"
+	
+	removeColour '#6c7d87' 30 B	# Light blue
+	removeColour '#ffffff' 80	# White	
+	runGimp "$DIR/A5/A5_3-south.jpg"
 
-#	removeColour '#6c7d87' 30 B	# Light blue
-#	removeColour '#ffffff' 80	# White	
-#	runGimp "$DIR/A5/A5_4-west.jpg"
+	removeColour '#6c7d87' 30 B	# Light blue
+	removeColour '#ffffff' 80	# White	
+	runGimp "$DIR/A5/A5_4-west.jpg"
 
-#	removeColour '#c2c2c4' 40	# Grey
-#	removeRegion 80 730 20 
-#	removeRegion 138 762 30 
-#	removeRegion 240 670 30 
-#	removeRegion 240 647 20 
-#	removeRegion 315 660 20 
-#	removeRegion 563 393 20 
-#	removeRegion 565 435 15 
-#	removeRegion 555 415 40 
-#	removeRegion 800 665 20 
-#	removeRegion 850 680 20 
-#	removeRegion 823 675 20 
-#	removeRegion 530 670 20 
-#	removeRegion 735 668 10 
-#	removeRegion 670 672 10 
-#	removeRegion 540 710 10 
-#	removeRegion 535 816 8 
-#	removeRegion 536 644 8 
-#	removeRegion 544 552 8 
-#	removeRegion 550 510 8 
-#	removeRegion 341 654 8 
-#	removeColour '#ffffff' 80	# White
-#	runGimp "$DIR/A5/A5_5-top.jpg"
+	removeColour '#c2c2c4' 40	# Grey
+	removeRegion 80 730 20 
+	removeRegion 138 762 30 
+	removeRegion 240 670 30 
+	removeRegion 240 647 20 
+	removeRegion 315 660 20 
+	removeRegion 563 393 20 
+	removeRegion 565 435 15 
+	removeRegion 555 415 40 
+	removeRegion 800 665 20 
+	removeRegion 850 680 20 
+	removeRegion 823 675 20 
+	removeRegion 530 670 20 
+	removeRegion 735 668 10 
+	removeRegion 670 672 10 
+	removeRegion 540 710 10 
+	removeRegion 535 816 8 
+	removeRegion 536 644 8 
+	removeRegion 544 552 8 
+	removeRegion 550 510 8 
+	removeRegion 341 654 8 
+	removeColour '#ffffff' 80	# White
+	runGimp "$DIR/A5/A5_5-top.jpg"
 fi
 
 
@@ -439,36 +467,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	echo "# --------------------------------------\n"
 
 	# P1
-	removeColour '#898989' 20	# Drak grey
-	removeColour '#abadac' 20	# Light grey
-	removeRegion 520 1690 6 
-	removeRegion 547 1094 10 
-	removeRegion 415 1810 15 
-	removeRegion 410 1870 15 
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_1-north.jpg"
+#	removeColour '#898989' 20	# Drak grey
+#	removeColour '#abadac' 20	# Light grey
+#	removeRegion 547 1094 10 
+#	removeRegion 415 1810 15 
+#	removeRegion 410 1870 15 
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P1/P1_1-north.jpg"
 
-	removeColour '#898989' 20	# Drak grey
-	removeColour '#abadac' 20	# Light grey
-	removeRegion 385 1115 20 
-	removeRegion 680 1160 10 
-	removeRegion 680 1380 10 
-	removeRegion 680 1450 10 
-	removeRegion 680 1500 25 
-	removeRegion 683 1390 70 
-	removeRegion 686 1235 15 
-	removeRegion 390 1826 10 
-	removeRegion 305 1855 20 
-	removeRegion 305 1880 20 
-	removeRegion 270 1900 20 
-	removeRegion 300 2180 35 
-	removeRegion 355 2195 35 
-	removeRegion 355 2270 15 
-	removeRegion 300 2325 15 
-	removeRegion 335 2285 10 
-	removeRegion 360 1807 25 
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_2-east.jpg"
+#	removeColour '#898989' 20	# Drak grey
+#	removeColour '#abadac' 20	# Light grey
+#	removeRegion 385 1115 20 
+#	removeRegion 390 1826 10 
+#	removeRegion 305 1855 20 
+#	removeRegion 305 1880 20 
+#	removeRegion 270 1900 20 
+#	removeRegion 300 2180 35 
+#	removeRegion 360 1807 25 
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P1/P1_2-east.jpg"
 	
 	# P2
 	removeColour '#44606b' 15	# Dark blue
@@ -491,54 +508,55 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion  460 1480 25 
 	removeRegion  385 1440 35 
 	removeRegion  435 1500 50 
-	removeColour '#252b1d' 20	# Dark green
-	removeRegion  1050 1240 10 
-	removeRegion  950 1250 10 
-	removeRegion  1045 1190 10 
+	removeColour '#23291d' 15	# Dark green
+	removeColour '#182009' 15	# Dark green
+	removeRegion  1050 1250 15 
+	removeRegion  950 1250 30 
+	removeRegion  940 1200 15 
 	removeColour '#dbd9e3' 30	# Purple grey
 	removeColour '#ffffff' 60	# White
 	runGimp "$DIR/P2/P2_1-north.jpg"
 
-	# P3
-	removeColour '#6c8893' 40 B	# Light blue
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_1-north.jpg"
+#	# P3
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P3/P3_1-north.jpg"
 
-	removeColour '#6c8893' 40 B	# Light blue
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_2-east.jpg"
-	
-	removeColour '#6c8893' 40 B	# Light blue
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_3-south.jpg"
-	
-	removeColour '#6c8893' 40 B	# Light blue
-	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_4-west.jpg"
-	
-	removeColour '#c2c2c4' 40	# Grey
-	removeRegion 180 890 20 
-	removeRegion 180 1150 20 
-	removeRegion 1440 40 20 
-	removeRegion 1600 40 20 
-	removeRegion 1633 50 40 
-	removeRegion 1452 1023 40 
-	removeRegion 1457 955 20 
-	removeRegion 1462 1053 20 
-	removeRegion 1465 1100 25 
-	removeRegion 961 1462 20 
-	removeRegion 1047 1448 20 
-	removeRegion 1150 1440 10 
-	removeRegion 1525 1450 10 
-	removeRegion 1450 1550 20 
-	removeRegion 1454 1455 20 
-	removeRegion 1500 1500 40 
-	removeRegion 1456 1132 10 
-	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/P3/P3_5-top.jpg"
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P3/P3_2-east.jpg"
+#	
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P3/P3_3-south.jpg"
+#	
+#	removeColour '#6c8893' 40 B	# Light blue
+#	removeColour '#ffffff' 60	# White
+#	runGimp "$DIR/P3/P3_4-west.jpg"
+#	
+#	removeColour '#c2c2c4' 40	# Grey
+#	removeRegion 180 890 20 
+#	removeRegion 180 1150 20 
+#	removeRegion 1440 40 20 
+#	removeRegion 1600 40 20 
+#	removeRegion 1633 50 40 
+#	removeRegion 1452 1023 40 
+#	removeRegion 1457 955 20 
+#	removeRegion 1462 1053 20 
+#	removeRegion 1465 1100 25 
+#	removeRegion 961 1462 20 
+#	removeRegion 1047 1448 20 
+#	removeRegion 1150 1440 10 
+#	removeRegion 1525 1450 10 
+#	removeRegion 1450 1550 20 
+#	removeRegion 1454 1455 20 
+#	removeRegion 1500 1500 40 
+#	removeRegion 1456 1132 10 
+#	removeColour '#ffffff' 80	# White
+#	runGimp "$DIR/P3/P3_5-top.jpg"
 
-	# P4
-	runGimp "$DIR/P4/P4_1-north.jpg"
+#	# P4
+#	runGimp "$DIR/P4/P4_1-north.jpg"
 fi
 
 # ==============================================================================
