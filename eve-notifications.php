@@ -6,7 +6,7 @@
  *
  * If a new notification is recieved, then the scripts sends out a warning email
  * to the contacts listed below.
- * 
+ *
  * Currently checking
  *  - POS attacks
  *  - POS low fuel mails
@@ -32,8 +32,8 @@ $KAZO = "peet.whittaker@gmail.com" .            // Halika
         ", notifications@eve-ultimate.com" .    // Stins
         ", info@37c.dk" .                       // RXOOR
         ", knijpstra@hotmail.nl";               // excal
-        
-//$KAZO = "peet.whittaker@gmail.com";
+///$KAZO = "peet.whittaker@gmail.com";
+
 $FICT = "peet.whittaker@gmail.com" .
         ", nejc.levstek@gmail.com";
 //$FICT = "peet.whittaker@gmail.com";
@@ -127,17 +127,17 @@ while ($i < $num) {
                 $subject = "EVE - FICT POS Under Attack!";
                 $recipients = $FICT;
             }
-            
+
             // Generate message body
             $message = "\n\nTime of attack: $sentDate\n\n" .
             "Attacker: $allianceName[0]\n" .
             "Location: $moonName\n" .
-            "Structure: $structType\n\n". 
+            "Structure: $structType\n\n".
             "Shield HP: " . round(floatval($shield)*100,2) . "%\n" .
             "Armor HP: " . round(floatval($armor)*100,2) . "%\n" .
             "Hull HP: " . round(floatval($hull)*100,2) . "%\n\n\n" .
             "Quick, to the Batmobile Robin!\n\n\nHalikakaka";
-            
+
             // Send mail
             mail($recipients,$subject,$message);
         }
@@ -241,7 +241,7 @@ while ($i < $num) {
                 $subject = "EVE - FICT POS Low On Resources!";
                 $recipients = $FICT;
             }
-            
+
             // Send mail
             mail($recipients,$subject,$message);
 
@@ -262,7 +262,7 @@ while ($i < $num) {
             $message = "\n\nThere are insufficient funds to pay the bill " .
             "due on: $dueDate\n\n" .
             "Time of notification: $sentDate";
-            
+
             // Check notification owner
             if ($ownerID == $halika) {
                 $subject = "EVE - KAZO Insufficient Funds For Upcoming Bill!";
@@ -271,7 +271,7 @@ while ($i < $num) {
                 $subject = "EVE - FICT Insufficient Funds For Upcoming Bill!";
                 $recipients = $FICT;
             }
-            
+
             // Send mail
             mail($recipients,$subject,$message);
         }
@@ -291,7 +291,7 @@ while ($i < $num) {
             // Generate message body
             $message = "\n\nTime of declaration: $sentDate\n\n" .
             "Declared by: $allianceName[0]\n";
-            
+
             // Check notification owner
             if ($ownerID == $halika) {
                 $subject = "EVE - KAZO War Dec!";
@@ -300,7 +300,7 @@ while ($i < $num) {
                 $subject = "EVE - FICT War Dec!";
                 $recipients = $FICT;
             }
-            
+
             // Send mail
             mail($recipients,$subject,$message);
         }
