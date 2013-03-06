@@ -1064,9 +1064,140 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeColour '#ffffff' 50	# White
 #	runGimp "$DIR/S3/S3_4-west.jpg"
 	
+#	removeColour '#d0cfd4' 30 C N	# Blue white
+#	removeColour '#7c70ae' 25 C N	# Purple
+#	removeRegion 490 2530 20
+#	removeRegion 260 2500 20
+#	removeRegion 350 2380 20
+#	removeRegion 620 2450 20
+#	removeRegion 530 2190 20
+#	removeRegion 700 2400 20
+#	removeRegion 140 2370 20
+#	removeRegion 380 2420 20
+#	removeRegion 400 2410 20
+#	removeRegion 300 2410 20
+#	removeRegion 780 2280 25
+#	removeRegion 770 2370 25
+#	removeRegion 390 2130 25
+#	removeRegion 340 680 25
+#	removeRegion 690 1690 20
+#	removeRegion 450 1800 50
+#	removeRegion 660 1760 50
+#	removeRegion 600 1740 50
+#	removeRegion 360 1575 20
+#	removeRegion 175 2365 20
+#	removeRegion 670 1252 42
+#	removeRegion 480 1180 42
+#	removeRegion 433 1220 42
+#	removeRegion 375 1153 30
+#	removeRegion 340 1173 30
+#	removeRegion 400 1150 10
+#	removeRegion 587 1390 25
+#	removeRegion 765 876 25
+#	removeRegion 810 876 25
+#	removeRegion 1690 240 20
+#	removeRegion 1660 294 20
+#	removeRegion 1650 330 20
+#	removeRegion 1630 360 20
+#	removeRegion 1685 340 20
+#	removeRegion 1680 480 30
+#	removeRegion 1620 545 30
+#	removeRegion 1630 560 30
+#	removeRegion 1640 550 30
+#	removeRegion 1660 550 30
+#	removeRegion 1640 670 30 
+#	removeRegion 1670 610 20
+#	removeRegion 1700 520 20
+#	removeRegion 1640 700 30
+#	removeRegion 1660 670 30
+#	removeRegion 1680 680 30
+#	removeRegion 1630 750 30
+#	removeRegion 1690 760 30
+#	removeRegion 1700 700 30
+#	removeRegion 1660 870 30
+#	removeRegion 1700 870 30
+#	removeRegion 1700 840 30
+#	removeRegion 2340 490 30
+#	removeRegion 2350 620 30
+#	removeRegion 2370 660 30
+#	removeRegion 2370 730 30
+#	removeRegion 2340 474 20
+#	removeRegion 2340 420 20
+#	removeRegion 2360 820 20
+#	removeRegion 2300 880 20
+#	removeRegion 2360 930 30
+#	removeRegion 2420 850 30
+#	removeRegion 2360 980 30
+#	removeRegion 2420 900 30
+#	removeRegion 2350 1030 30
+#	removeRegion 2390 1030 20
+#	removeRegion 2430 990 20
+#	removeRegion 2430 1030 30
+#	removeRegion 2390 1060 30
+#	removeRegion 2420 1070 30
+#	removeRegion 2380 1120 30
+#	removeRegion 2430 1140 30
+#	removeRegion 2370 1270 30
+#	removeRegion 2410 1260 30
+#	removeRegion 2370 1330 30
+#	removeRegion 2360 1350 30
+#	removeRegion 2400 1430 20
+#	removeRegion 2400 1480 30
+#	removeRegion 2400 1580 20
+#	removeRegion 2410 1680 30
+#	removeRegion 2440 1860 30
+#	removeRegion 2400 1820 20
+#	removeRegion 2400 1880 20
+#	removeRegion 2455 1890 13
+#	removeRegion 2630 890 20
+#	removeRegion 2650 1110 20
+#	removeRegion 2650 1270 20
+#	removeRegion 2660 1420 20
+#	removeRegion 2560 1650 20
+#	removeRegion 2450 1600 20
+#	removeRegion 2560 1210 20
+#	removeRegion 1400 490 20
+#	removeRegion 1600 610 20
+#	removeRegion 1930 530 25
+#	removeRegion 1806 455 20
+#	removeRegion 1920 430 25
+#	removeRegion 1940 450 25
+#	removeRegion 1890 170 20
+#	removeRegion 1880 610 20
+#	removeRegion 1720 720 20
+#	removeRegion 1840 540 20
+#	removeRegion 1766 612 20
+#	removeRegion 1805 570 20
+#	removeRegion 1780 860 20
+#	removeRegion 1970 880 20
+#	removeRegion 2080 590 25
+#	removeRegion 2120 660 25
+#	removeRegion 1940 706 25
+#	removeRegion 1910 754 25
+#	removeRegion 2114 784 25
+#	removeRegion 2134 720 25
+#	removeRegion 2140 647 25
+#	removeRegion 2204 523 25
+#	removeRegion 2185 550 20
+#	removeRegion 2153 516 20
+#	removeRegion 2440 440 20
+#	removeRegion 2000 120 60
+#	removeRegion 190 1525 60
+#	removeRegion 155 1522 60
+#	removeRegion 1540 1580 20
+#	removeRegion 1760 1370 20
+#	removeRegion 1350 1350 20
+#	removeRegion 1440 1360 20
+#	removeRegion 1540 1420 10
+#	removeRegion 1540 1150 10
+#	removeRegion 1550 1240 10
+#	removeColour '#949398' 20 C N	# Grey
+#	removeColour '#7c8081' 20 C N	# Blue grey
+#	removeColour '#b3b3b3' 20 C N	# Red grey
+#	removeColour '#ffffff' 70	# White 
 #	runGimp "$DIR/S3/S3_5-top.jpg"
 	
-
+	
 #	# S4
 #	removeColour '#6c8893' 40 B	# Light blue
 #	removeColour '#ffffff' 60	# White
@@ -1389,7 +1520,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeRegion 940 820 20
 #	removeRegion 980 900 20
 #	removeRegion 1000 850 20
-#	removeRegion 1020 893 20	#
+#	removeRegion 1020 893 20
 #	removeRegion 1060 624 20
 #	removeRegion 1030 930 10
 #	removeRegion 1042 794 15
@@ -1455,6 +1586,93 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeColour '#afaeaa' 30 C N	# Grey 
 #	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S9/S9_4-west.jpg"
+
+#	removeColour '#b1afb4' 40	# Purple white
+#	removeRegion 350 700 30
+#	removeRegion 1800 650 30
+#	removeRegion 1850 720 30
+#	removeRegion 1910 690 30
+#	removeRegion 1830 790 30
+#	removeRegion 1920 770 40 
+#	removeRegion 1910 830 40
+#	removeRegion 1910 800 40
+#	removeRegion 1870 830 40
+#	removeRegion 1990 360 40
+#	removeRegion 1970 440 40
+#	removeRegion 1950 670 40
+#	removeRegion 1940 890 40
+#	removeRegion 1990 1040 40
+#	removeRegion 1960 1120 30
+#	removeRegion 1950 1320 40
+#	removeRegion 2450 850 23
+#	removeRegion 2450 990 23
+#	removeRegion 2400 1020 23
+#	removeRegion 2430 975 23
+#	removeRegion 2424 957 23
+#	removeRegion 2424 945 23
+#	removeRegion 2530 810 23
+#	removeRegion 2470 790 23
+#	removeRegion 2470 810 23
+#	removeRegion 2510 840 10
+#	removeRegion 2474 930 20
+#	removeRegion 2000 1220 10
+#	removeRegion 1950 1380 15
+#	removeRegion 2070 1170 15
+#	removeRegion 2270 1040 15
+#	removeRegion 1990 1000 15
+#	removeRegion 2000 770 10
+#	removeRegion 1960 490 15
+#	removeRegion 1910 620 30
+#	removeRegion 1910 635 30
+#	removeRegion 1945 640 30
+#	removeRegion 2080 960 20
+#	removeRegion 2280 280 20
+#	removeRegion 2170 658 60
+#	removeRegion 2155 716 80
+#	removeRegion 2192 577 80
+#	removeRegion 210 390 80
+#	removeRegion 1870 130 20
+#	removeRegion 1710 610 20
+#	removeRegion 1040 460 15
+#	removeRegion 695 613 13
+#	removeRegion 350 510 15
+#	removeRegion 170 820 15
+#	removeRegion 100 1200 19
+#	removeRegion 615 1810 20
+#	removeRegion 700 1830 7
+#	removeRegion 660 820 7
+#	removeRegion 810 1822 7
+#	removeRegion 794 1834 7
+#	removeRegion 850 1490 20
+#	removeRegion 850 1512 20
+#	removeRegion 850 1550 20
+#	removeRegion 863 1555 20
+#	removeRegion 870 1534 20
+#	removeRegion 880 1490 20
+#	removeRegion 864 1480 25
+#	removeRegion 873 1630 8
+#	removeRegion 850 1700 8
+#	removeRegion 1030 1830 8
+#	removeRegion 1090 1820 8
+#	removeRegion 1100 1830 8
+#	removeRegion 1155 1832 21
+#	removeRegion 1206 1825 21
+#	removeRegion 1143 1805 21
+#	removeRegion 1175 1814 21
+#	removeRegion 1174 1806 21
+#	removeRegion 1150 1820 21
+#	removeRegion 930 1824 5
+#	removeRegion 916 1822 5
+#	removeRegion 943 1834 5
+#	removeRegion 1020 1813 5
+#	removeRegion 865 1852 5
+#	removeRegion 860 1906 8
+#	removeRegion 853 2000 8
+#	removeRegion 850 2080 25
+#	removeRegion 860 2100 25
+#	removeColour '#ffffff' 70	# White
+#	runGimp "$DIR/S9/S9_5-top.jpg"
+	
 
 #	# S10
 #	removeRegion 404 1125 15
@@ -1558,7 +1776,40 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S10/S10_4-west.jpg"
 	
-	
+#	removeRegion 650 83 12
+#	removeRegion 1050 130 12
+#	removeRegion 1150 100 12
+#	removeRegion 1190 30 12
+#	removeRegion 1170 4 20
+#	removeRegion 1180 16 20
+#	removeRegion 1160 190 7
+#	removeColour '#9f9fa1' 40	# Blue grey
+#	removeRegion 843 2356 30
+#	removeRegion 750 2370 20
+#	removeRegion 740 2332 60
+#	removeRegion 900 2300 60
+#	removeRegion 980 2370 20
+#	removeRegion 1050 2343 60
+#	removeRegion 964 2328 60
+#	removeRegion 860 1534 8
+#	removeRegion 740 1520 8
+#	removeRegion 1044 1660 10
+#	removeRegion 1020 1970 20
+#	removeRegion 1030 1840 20
+#	removeRegion 1020 1860 20
+#	removeRegion 1026 1950 20
+#	removeRegion 1026 1904 15
+#	removeRegion 1120 1530 10
+#	removeRegion 1200 1540 10
+#	removeRegion 1330 1510 10
+#	removeRegion 1390 1515 20
+#	removeRegion 1420 1536 20
+#	removeRegion 1455 1545 20
+#	removeRegion 1486 1533 20
+#	removeRegion 1470 1512 20
+#	removeRegion 1440 1520 20
+#	removeRegion 1432 1527 20
+#	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S10/S10_5-top.jpg"
 	
 
@@ -1611,9 +1862,157 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S11/S11_4-west.jpg"
 	
+#	removeColour '#c0babc' 40	# Pink Grey
+#	removeRegion 90 670 20
+#	removeRegion 915 1670 20
+#	removeRegion 980 1640 20
+#	removeRegion 860 1565 40
+#	removeRegion 930 1564 40
+#	removeRegion 920 990 40
+#	removeRegion 957 977 30
+#	removeRegion 954 1000 14
+#	removeRegion 975 974 14
+#	removeRegion 2250 100 30
+#	removeRegion 2240 160 20
+#	removeRegion 2280 170 20
+#	removeRegion 2310 230 40
+#	removeRegion 2380 110 10
+#	removeRegion 2310 180 12
+#	removeRegion 2380 240 12
+#	removeRegion 2370 330 12
+#	removeRegion 2310 390 12
+#	removeRegion 2316 420 30
+#	removeRegion 2505 340 14
+#	removeRegion 2360 566 14
+#	removeRegion 2355 734 14
+#	removeRegion 2385 670 14
+#	removeRegion 2300 486 30
+#	removeRegion 2376 600 30
+#	removeRegion 2300 730 30
+#	removeRegion 2740 1040 30
+#	removeRegion 2780 793 60
+#	removeRegion 2880 950 10
+#	removeRegion 2450 700 12
+#	removeRegion 2520 810 12
+#	removeRegion 2670 840 12
+#	removeRegion 2670 1110 15
+#	removeRegion 2590 820 45
+#	removeRegion 2530 836 45
+#	removeRegion 2520 705 7
+#	removeRegion 1020 610 15
+#	removeRegion 1077 608 15
+#	removeRegion 1028 632 15
+#	removeRegion 1070 633 15
+#	removeRegion 1077 620 15
+#	removeRegion 1105 605 15
+#	removeRegion 1175 636 5
+#	removeRegion 1277 620 7
+#	removeRegion 1304 634 7
+#	removeRegion 1380 315 20
+#	removeRegion 1400 343 20
+#	removeRegion 1394 332 20
+#	removeRegion 1380 384 10
+#	removeRegion 1375 510 12
+#	removeRegion 1390 515 7
+#	removeRegion 1710 613 15
+#	removeRegion 1720 640 15
+#	removeRegion 1690 636 20
+#	removeRegion 1700 630 10
+#	removeRegion 1735 630 10
+#	removeRegion 1596 620 10
+#	removeRegion 1380 680 10
+#	removeRegion 1398 855 15
+#	removeRegion 2280 600 30
+#	removeRegion 2287 590 30
+#	removeRegion 2300 587 30
+#	removeRegion 2493 740 7
+#	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S11/S11_5-top.jpg"
 	
 
 #	# S12
+#	removeRegion 30 750 20
+#	removeRegion 1170 1370 20
+#	removeRegion 1010 1793 20
+#	removeColour '#86817b' 25 C N	# Grey
+#	removeColour '#415d68' 24 C N	# Blue
+#	removeColour '#374c45' 20 C N	# Green blue 
+#	removeColour '#666853' 20 C N	# Green grey
+#	removeColour '#b5b6b8' 30 C N	# Blue grey
+#	removeColour '#9f9f97' 30 C N	# Grey
+#	removeColour '#ffffff' 60	# White 
 #	runGimp "$DIR/S12/S12_1-north.jpg"
+	
+#	removeRegion 1510 1480 15
+#	removeRegion 1640 1200 15
+#	removeRegion 1820 1500 15
+#	removeRegion 1783 1540 15
+#	removeRegion 1400 1555 15
+#	removeRegion 1675 1050 17
+#	removeRegion 1560 890 18
+#	removeRegion 1410 1070 18
+#	removeRegion 1290 870 18
+#	removeRegion 1280 820 18
+#	removeRegion 1370 890 18
+#	removeRegion 1390 850 18
+#	removeColour '#787971' 20 C N	# Grey
+#	removeColour '#8a8e91' 20 C N	# Blue grey
+#	removeColour '#625d4a' 15 C N	# Brown grey
+#	removeColour '#384d46' 20 C N	# Green blue
+#	removeColour '#4d6f79' 30 C N	# Blue
+#	removeColour '#aaa6a3' 30 C N	# Grey
+#	removeColour '#ffffff' 70	# White 
+#	runGimp "$DIR/S12/S12_2-east.jpg"
+	
+#	removeRegion 700 1220 8
+#	removeRegion 730 1220 10
+#	removeRegion 750 1210 10
+#	removeRegion 780 1210 10
+#	removeColour '#86817b' 30 C N	# Grey
+#	removeColour '#415d68' 24 C N	# Blue
+#	removeColour '#374c45' 20 C N	# Green blue 
+#	removeColour '#666853' 20 C N	# Green grey
+#	removeColour '#b5b6b8' 30 C N	# Blue grey
+#	removeColour '#9f9f97' 30 C N	# Grey
+#	removeColour '#ffffff' 60	# White 
+#	runGimp "$DIR/S12/S12_3-south.jpg"
+	
+#	removeRegion 1450 1575 20
+#	removeRegion 1400 1480 15
+#	removeRegion 1590 1270 20
+#	removeRegion 1260 860 20
+#	removeRegion 1310 820 20
+#	removeRegion 1370 910 20
+#	removeRegion 1275 820 20
+#	removeRegion 1455 780 20
+#	removeRegion 1500 780 20
+#	removeRegion 1720 830 20
+#	removeRegion 1620 800 20
+#	removeRegion 1525 730 20
+#	removeRegion 1420 700 20
+#	removeRegion 1570 680 20
+#	removeRegion 1640 680 20
+#	removeRegion 1670 610 20
+#	removeRegion 1640 640 20
+#	removeRegion 1670 370 23
+#	removeRegion 1620 280 23
+#	removeRegion 1830 300 23
+#	removeRegion 1930 450 23
+#	removeRegion 1990 420 23
+#	removeRegion 1580 210 23
+#	removeRegion 1580 60 22
+#	removeRegion 1600 150 40
+#	removeRegion 1670 97 60
+#	removeColour '#787971' 20 C N	# Grey
+#	removeColour '#8a8e91' 20 C N	# Blue grey
+#	removeColour '#625d4a' 22 C N	# Brown grey
+#	removeColour '#384d46' 20 C N	# Green blue
+#	removeColour '#4d6f79' 30 C N	# Blue
+#	removeColour '#aaa6a3' 30 C N	# Grey
+#	removeColour '#ffffff' 60	# White 
+#	runGimp "$DIR/S12/S12_4-west.jpg"
+
+#	removeRegion 
+#	removeColour '#ffffff' 60	# White 
+#	runGimp "$DIR/S12/S12_5-top.jpg"
 fi
