@@ -1558,12 +1558,61 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 #	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S10/S10_4-west.jpg"
 	
+	
 #	runGimp "$DIR/S10/S10_5-top.jpg"
 	
 
 #	# S11
+#	removeRegion 190 1090 25
+#	removeRegion 190 1030 25
+#	removeColour '#6f726b' 20	# Grey
+#	removeColour '#57573b' 15 C N	# Green grey
+#	removeColour '#7d8072' 15 C N	# Grey 
+#	removeColour '#356164' 30 C N	# Blue
+#	removeColour '#2d4b43' 20 C N	# Green blue 
+#	removeColour '#75949e' 50 C N	# Light blue
+#	removeColour '#b9bdbe' 30 C N	# Light grey
+#	removeColour '#ffffff' 70	# White
 #	runGimp "$DIR/S11/S11_1-north.jpg"
 
+#	removeRegion 65 1210 20
+#	removeColour '#6f726b' 20	# Grey
+#	removeColour '#57573b' 15 C N	# Green grey
+#	removeColour '#7d8072' 15 C N	# Grey 
+#	removeColour '#356164' 30 C N	# Blue
+#	removeColour '#2d4b43' 20 C N	# Green blue 
+#	removeColour '#75949e' 50 C N	# Light blue
+#	removeColour '#b9bdbe' 30 C N	# Light grey
+#	removeColour '#ffffff' 70	# White
+#	runGimp "$DIR/S11/S11_2-east.jpg"
+
+#	removeRegion 70 860 20
+#	removeRegion 76 900 20
+#	removeRegion 340 1084 20
+#	removeRegion 810 1370 20
+#	removeRegion 1334 1140 20
+#	removeColour '#6f726b' 20	# Grey
+#	removeColour '#57573b' 20 C N	# Green grey
+#	removeColour '#7d8072' 15 C N	# Grey 
+#	removeColour '#356164' 30 C N	# Blue
+#	removeColour '#2d4b43' 20 C N	# Green blue 
+#	removeColour '#75949e' 50 C N	# Light blue
+#	removeColour '#b9bdbe' 30 C N	# Light grey
+#	removeColour '#ffffff' 70	# White
+#	runGimp "$DIR/S11/S11_3-south.jpg"
+
+#	removeColour '#6f726b' 20	# Grey
+#	removeColour '#57573b' 20 C N	# Green grey
+#	removeColour '#7d8072' 15 C N	# Grey 
+#	removeColour '#356164' 30 C N	# Blue
+#	removeColour '#2d4b43' 20 C N	# Green blue 
+#	removeColour '#75949e' 50 C N	# Light blue
+#	removeColour '#b9bdbe' 30 C N	# Light grey
+#	removeColour '#ffffff' 70	# White
+#	runGimp "$DIR/S11/S11_4-west.jpg"
+	
+#	runGimp "$DIR/S11/S11_5-top.jpg"
+	
 
 #	# S12
 #	runGimp "$DIR/S12/S12_1-north.jpg"
