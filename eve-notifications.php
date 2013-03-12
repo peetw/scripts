@@ -29,10 +29,9 @@ $KAZO = "peet.whittaker@gmail.com" .            // Halika
         ", nejc.levstek@gmail.com" .            // i0Ni
         ", olly@me.com" .                       // Yos
         ", Havemann.martin@gmail.com" .         // Roger
-        ", notifications@eve-ultimate.com" .    // Stins
         ", info@37c.dk" .                       // RXOOR
         ", knijpstra@hotmail.nl";               // excal
-///$KAZO = "peet.whittaker@gmail.com";
+//$KAZO = "peet.whittaker@gmail.com";
 
 $FICT = "peet.whittaker@gmail.com" .
         ", nejc.levstek@gmail.com";
