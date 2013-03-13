@@ -15,5 +15,6 @@ mysqldump --single-transaction -u backup -pbackup_pw $db -r $DIR_BAK/${db}_$DATE
 done
 
 # Compress and remove individual backups
-tar -czvf $DIR_BAK/$DATE.tar.gz $DIR_BAK/*_$DATE.sql
-rm $DIR_BAK/*_$DATE.sql
+cd $DIR_BAK
+tar -czvf $DATE.tar.gz *_$DATE.sql
+rm *_$DATE.sql
