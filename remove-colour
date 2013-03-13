@@ -13,7 +13,7 @@
 # ==============================================================================
 
 # Main photo directory
-DIR="/home/peet/photos"
+DIR="/home/peet/Documents/Data/Hydralab/Photos"
 
 # List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
@@ -25,6 +25,9 @@ SELECT_TRANSPARENT="TRUE"
 
 # Global var to hold dynamic list of GIMP commands
 OPERATIONS=""
+
+# Global var to hold reference ball diameter in mm
+BALL_DIAM=62
 
 # Notes
 # convert $IMG.jpg -format %c histogram:info: | sort -nr > $IMG.txt
@@ -126,6 +129,48 @@ removeRegion() {
 
 
 # ==============================================================================
+# CALCULATE PROJECTED AREA USING REFERENCE BALL DIAMETER
+#
+#	$1 - Input file
+# ==============================================================================
+calcArea() {
+	# Remove file extension
+	local IN="${1%.jpg}"
+	
+	# Determine how many balls in original image
+	local numBalls=$(ls -1 $IN"_ball"* | wc -l)
+
+	# Determine single pixel area from average ball diameter in pixels
+	local pixelArea;
+	if [ $numBalls -eq 1 ]; then
+		local width=$(imageinfo --width $IN"_ball.jpg")
+		local height=$(imageinfo --height $IN"_ball.jpg")
+		local diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
+		pixelArea=$(echo "scale=20; $BALL_DIAM / $diameter" | bc)
+	elif [ $numBalls -eq 2 ]; then
+		# Ball 1
+		local width=$(imageinfo --width $IN"_ball-1.jpg")
+		local height=$(imageinfo --height $IN"_ball-1.jpg")
+		local diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
+		pixelArea=$(echo "scale=20; $BALL_DIAM / $diameter" | bc)
+		# Ball 2
+		width=$(imageinfo --width $IN"_ball-2.jpg")
+		height=$(imageinfo --height $IN"_ball-2.jpg")
+		diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
+		pixelArea=$(echo "scale=20; (($BALL_DIAM / $diameter) + $pixelArea) / 2" | bc)
+	fi
+	
+	# Count number of tree (non-white) pixels
+	convert $IN"_mod.jpg" -format %c histogram:info: | sort -nr > $IN"_mod.txt"
+	local numPixels=$(awk 'NR > 1 {SUM+=$1} END {print SUM}' $IN"_mod.txt")
+
+	# Determine projected area and output
+	local totalArea=$(echo "scale=20; $numPixels * $pixelArea" | bc)
+	echo "  Area: $totalArea"
+}
+
+
+# ==============================================================================
 # RUN GIMP USING LIST OF PREVIOUSLY GENERATED COMMANDS
 #
 #	$1 - Input file
@@ -155,7 +200,13 @@ runGimp() {
 	
 	# Reset list of GIMP commands in global var
 	OPERATIONS=""
+	
+	# Calculate projected area of processed image
+	calcArea $1
 }
+
+
+
 
 
 # ==============================================================================
