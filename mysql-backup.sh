@@ -4,20 +4,16 @@
 # RUN AS A CRON JOB TO BACKUP MYSQL DATABASES
 # -----------------------------------------------------------------------------------------
 
-# Variables
+# Backup directory and current date
 DIR_BAK="/home/peet/backup/mysql"
 DATE=$(date -I)
-OLD_DUMP="$DIR_BAK/full_db_backup.sql"
-NEW_DUMP="$DIR_BAK/$DATE.sql"
 
-# Remove previous diff
-rm -f "$DIR_BAK"/*.patch
+# Backup each database in turn
+mysql -s -r -u backup -pbackup_pw -e 'show databases' \
+| while read db; do \
+mysqldump --single-transaction -u backup -pbackup_pw $db -r $DIR_BAK/${db}_$DATE.sql; \
+done
 
-# Backup all databases
-mysqldump -u backup -pbackup_pw --all-databases --single-transaction --quick > $NEW_DUMP
-
-# Compare current backup to original and save patch
-diff -u $OLD_DUMP $NEW_DUMP > "$DIR_BAK/$DATE.patch"
-
-# Remove new dump
-rm -f $NEW_DUMP
+# Compress and remove individual backups
+tar -czvf $DIR_BAK/$DATE.tar.gz $DIR_BAK/*_$DATE.sql
+rm $DIR_BAK/*_$DATE.sql
