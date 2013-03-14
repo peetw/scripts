@@ -85,8 +85,8 @@ done
 
 # Create output file for processed areas (will overwrite existing file)
 if [ $CALC_AREA ]; then
-	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   PIX_AREA 1 (MM2)   TREE_AREA 1 (M2)   PIX_AREA 2 (MM2)   TREE_AREA 2 (M2)   PIX_AREA AVRG (MM2)   TREE_AREA AVRG (M2)" > $OUTPUT
-	echo "======================================================================================================================================================================" >> $OUTPUT
+	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   AP_1 (M2)   AP_2 (M2)   AP (M2)" > $OUTPUT
+	echo "================================================================================" >> $OUTPUT
 fi
 
 
@@ -255,8 +255,8 @@ calcArea() {
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
 		
 		# Output results to file
-		local format=" %-15s %9i %10i %7.2f %18.3f %18.4f %18s %18s %21.3f %21.4f\n"
-		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$pixelArea" "$treeArea" "N/a" "N/a" "$pixelArea" "$treeArea" >> "$OUTPUT"
+		local format=" %-15s %9i %10i %7.2f %11.4f %11s %9.4f\n"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "N/a" "$treeArea" >> "$OUTPUT"
 		
 	elif [ $numBalls -eq 2 ]; then
 		# Ball 1
@@ -291,8 +291,8 @@ calcArea() {
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
 		
 		# Output results to file
-		local format=" %-15s %9i %10i %7.2f %18.3f %18.4f %18.3f %18.4f %21.3f %21.4f\n"
-		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$pixelAreaA" "$treeAreaA" "$pixelAreaB" "$treeAreaB" "$pixelArea" "$treeArea" >> "$OUTPUT"
+		local format=" %-15s %9i %10i %7.2f %11.4f %11.4f %9.4f\n"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeAreaA" "$treeAreaB" "$treeArea" >> "$OUTPUT"
 	fi
 }
 
