@@ -2,13 +2,30 @@
 
 # ==============================================================================
 # ==============================================================================
-# PROCESS HYDRALAB TREE PHOTOS TO REMOVE BACKGROUND COLOURS / OBJECTS
+# PROCESS HYDRALAB TREE PHOTOS
 #
-# 	Uses GIMP's command line interface to batch process Hydralab photos.
+# 	Uses GIMP's command line interface to remove background colour / objects.
 #	See GIMP > 'Help' > 'Procedure browser' for more information on the
 #	commands used here.
 #
-#	$1 - Species (A|P|S), can be combined i.e. 'AP' (default is all species)
+#	It then optionally calculates the projected area for each of the
+#	processed tree images and outputs the results to a file.
+#	
+#	Requirements:
+#		* GIMP >=2.6
+#		* imageinfo
+#		* imagemagick
+#
+#	Usage:
+#		process-imgs [OPTIONS]
+#		
+#	Options:
+#		-a	Do everything for all species
+#		-r	Remove background colours / objects with GIMP
+#		-c	Calculate projected area (requires processed images)
+#		-A	Process Alnus specimens
+#		-P	Process Populus specimens
+#		-S	Process Salix specimens
 # ==============================================================================
 # ==============================================================================
 
@@ -29,9 +46,47 @@ OPERATIONS=""
 # Global var to hold reference ball diameter in mm
 BALL_DIAM=62
 
-# Notes
-# convert $IMG.jpg -format %c histogram:info: | sort -nr > $IMG.txt
-# awk 'NR > 1 {SUM+=$1} END {print SUM}' $IMG.txt
+# Create output file for processed areas (will overwrite existing file)
+OUTPUT="$DIR/Projected_area.dat"
+echo " SPECIMEN          IMG_PIX   TREE_PIX       %   PIX_AREA 1 (MM2)   TREE_AREA 1 (M2)   PIX_AREA 2 (MM2)   TREE_AREA 2 (M2)   PIX_AREA AVRG (MM2)   TREE_AREA AVRG (M2)" > $OUTPUT
+echo "======================================================================================================================================================================" >> $OUTPUT
+
+# Process command line options
+while getopts ":rcaAPS" opt; do
+  case $opt in
+    a)
+      RUN_GIMP=1
+      CALC_AREA=1
+      ALNUS=1
+      POPULUS=1
+      SALIX=1
+      ;;
+    r)
+      RUN_GIMP=1
+      ;;
+    c)
+      CALC_AREA=1
+      ;;
+    A)
+      ALNUS=1
+      ;;
+    P)
+      POPULUS=1
+      ;;
+    S)
+      SALIX=1
+      ;;
+    \?)
+      echo "\n  *** Invalid option: -$OPTARG ***\n"
+      exit 1
+      ;;
+    :)
+      echo "\n  *** Option -$OPTARG requires an argument ***\n"
+      exit 1
+      ;;
+  esac
+done
+
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
@@ -129,56 +184,11 @@ removeRegion() {
 
 
 # ==============================================================================
-# CALCULATE PROJECTED AREA USING REFERENCE BALL DIAMETER
-#
-#	$1 - Input file
-# ==============================================================================
-calcArea() {
-	# Remove file extension
-	local IN="${1%.jpg}"
-	
-	# Determine how many balls in original image
-	local numBalls=$(ls -1 $IN"_ball"* | wc -l)
-
-	# Determine single pixel area from average ball diameter in pixels
-	local pixelArea;
-	if [ $numBalls -eq 1 ]; then
-		local width=$(imageinfo --width $IN"_ball.jpg")
-		local height=$(imageinfo --height $IN"_ball.jpg")
-		local diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
-		pixelArea=$(echo "scale=20; $BALL_DIAM / $diameter" | bc)
-	elif [ $numBalls -eq 2 ]; then
-		# Ball 1
-		local width=$(imageinfo --width $IN"_ball-1.jpg")
-		local height=$(imageinfo --height $IN"_ball-1.jpg")
-		local diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
-		pixelArea=$(echo "scale=20; $BALL_DIAM / $diameter" | bc)
-		# Ball 2
-		width=$(imageinfo --width $IN"_ball-2.jpg")
-		height=$(imageinfo --height $IN"_ball-2.jpg")
-		diameter=$(echo "scale=20; ($width + $height) / 2.0" | bc)
-		pixelArea=$(echo "scale=20; (($BALL_DIAM / $diameter) + $pixelArea) / 2" | bc)
-	fi
-	
-	# Count number of tree (non-white) pixels
-	convert $IN"_mod.jpg" -format %c histogram:info: | sort -nr > $IN"_mod.txt"
-	local numPixels=$(awk 'NR > 1 {SUM+=$1} END {print SUM}' $IN"_mod.txt")
-
-	# Determine projected area and output
-	local totalArea=$(echo "scale=20; $numPixels * $pixelArea" | bc)
-	echo "  Area: $totalArea"
-}
-
-
-# ==============================================================================
 # RUN GIMP USING LIST OF PREVIOUSLY GENERATED COMMANDS
 #
 #	$1 - Input file
 # ==============================================================================
 runGimp() {
-	# Notify
-	echo "  Processing: $(basename $1)"
-	
 	# Load image
 	local CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$1\" \"$1\")))"
 	
@@ -196,23 +206,124 @@ runGimp() {
 	CMD="$CMD (gimp-image-delete image) )"
 	
 	# Run gimp script
-	gimp -i -b "$CMD" -b '(gimp-quit TRUE)' 2>/dev/null
+	$(gimp -i -b "$CMD" -b '(gimp-quit TRUE)' 2>/dev/null)
 	
 	# Reset list of GIMP commands in global var
 	OPERATIONS=""
-	
-	# Calculate projected area of processed image
-	calcArea $1
 }
 
 
+# ==============================================================================
+# CALCULATE PROJECTED AREA USING REFERENCE BALL DIAMETER
+#
+#	$1 - Input file
+# ==============================================================================
+calcArea() {
+	# Remove file extension
+	local IN="${1%.jpg}"
+	
+	# Get total number of pixels in image
+	local width=$(imageinfo --width $IN"_mod.jpg")
+	local height=$(imageinfo --height $IN"_mod.jpg")
+	local totalPixels=$(echo "$width * $height" | bc)
 
+	# Count number of tree pixels - ignore any colours > rgb(250,250,250)
+	$(convert $IN"_mod.jpg" -format %c histogram:info: | sort -nr > $IN"_mod.txt")
+	$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' $IN"_mod.txt")
+	local treePixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' $IN"_mod.txt")
+	local treePcnt=$(echo "scale=2; $treePixels / $totalPixels * 100" | bc)
+	rm $IN"_mod.txt"
+	
+	# Determine how many balls in original image
+	local numBalls=$(ls -1 $IN"_ball"* | wc -l)
+
+	if [ $numBalls -eq 1 ]; then
+		# Get sinlge pixel dimensions
+		width=$(imageinfo --width $IN"_ball.jpg")
+		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
+		height=$(imageinfo --height $IN"_ball.jpg")
+		local pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
+
+		# Determine single pixel area
+		local pixelArea=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
+		
+		# Calculate tree projected area
+		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
+		
+		# Output results to file
+		FMT=" %-15s %9i %10i %7.2f %18.3f %18.4f %18s %18s %21.3f %21.4f\n"
+		printf "$FMT" $(basename "$IN") "$totalPixels" "$treePixels" "$treePcnt" "$pixelArea" "$treeArea" "N/a" "N/a" "$pixelArea" "$treeArea" >> "$OUTPUT"
+		
+	elif [ $numBalls -eq 2 ]; then
+		# Ball 1
+		# Get sinlge pixel dimensions
+		width=$(imageinfo --width $IN"_ball-1.jpg")
+		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
+		height=$(imageinfo --height $IN"_ball-1.jpg")
+		local pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
+
+		# Determine single pixel area
+		local pixelAreaA=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
+		
+		# Calculate tree projected area
+		local treeAreaA=$(echo "scale=4; ($treePixels * $pixelAreaA) / 1000^2" | bc)
+
+		# Ball 2
+		# Get sinlge pixel dimensions
+		width=$(imageinfo --width $IN"_ball-2.jpg")
+		pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
+		height=$(imageinfo --height $IN"_ball-2.jpg")
+		pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
+
+		# Determine single pixel area
+		local pixelAreaB=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
+		
+		# Calculate tree projected area
+		local treeAreaB=$(echo "scale=4; ($treePixels * $pixelAreaB) / 1000^2" | bc)
+
+		# Average
+		# Calculate average values
+		local pixelArea=$(echo "scale=6; ($pixelAreaA + $pixelAreaB) / 2" | bc)
+		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
+		
+		# Output results to file
+		FMT=" %-15s %9i %10i %7.2f %18.3f %18.4f %18.3f %18.4f %21.3f %21.4f\n"
+		printf "$FMT" $(basename "$IN") "$totalPixels" "$treePixels" "$treePcnt" "$pixelAreaA" "$treeAreaA" "$pixelAreaB" "$treeAreaB" "$pixelArea" "$treeArea" >> "$OUTPUT"
+	fi
+}
+
+
+# ==============================================================================
+# PROCESS HYDRALAB IMAGES OF TREES IN STILL AIR
+#
+#	$1 - Input file
+# ==============================================================================
+process() {
+	# Notify
+	echo "  Processing: $(basename $1)"
+
+	# Process image
+	if [ $RUN_GIMP ]; then
+		echo -n "    Running GIMP... "
+		runGimp $1
+		echo "done"
+	fi
+	
+	if [ $CALC_AREA ]; then
+		echo -n "    Calculating Ap... "
+		calcArea $1
+		echo "done"
+	fi
+	
+	# Notify
+	echo ""
+}
 
 
 # ==============================================================================
 # ALNUS
 # ==============================================================================
-if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
+if [ $ALNUS ]; then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# ALNUS"
@@ -222,24 +333,24 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeColour '#89a0b0' 65 B	# Light blue
 	removeColour '#8c9592' 60 B	# Grey blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A1/A1_1-north.jpg"
+	process "$DIR/A1/A1_1-north.jpg"
 
 	removeColour '#556a6d' 30 B	# Grey blue
 	removeColour '#7d9ba6' 30 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	removeRegion 85 245 15
 	removeRegion 95 480 30
-	runGimp "$DIR/A1/A1_2-east.jpg"
+	process "$DIR/A1/A1_2-east.jpg"
 
 	removeColour '#89a0b0' 65 B	# Light blue
 	removeColour '#8c9592' 60 B	# Grey blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A1/A1_3-south.jpg"
+	process "$DIR/A1/A1_3-south.jpg"
 
 	removeColour '#89a0b0' 65 B	# Light blue
 	removeColour '#8c9592' 60 B	# Grey blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A1/A1_4-west.jpg"
+	process "$DIR/A1/A1_4-west.jpg"
 
 	removeColour '#e1e1e3' 40	# Grey
 	removeColour '#b49b25' 40	# Yellow
@@ -269,7 +380,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 1158 1042 10
 	removeRegion 1155 925 15
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A1/A1_5-top.jpg"
+	process "$DIR/A1/A1_5-top.jpg"
 	
 	
 	# A2
@@ -284,7 +395,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 700 1150 10
 	removeRegion 700 1120 10
 	removeColour '#ffffff' 30	# White
-	runGimp "$DIR/A2/A2_1-north.jpg"
+	process "$DIR/A2/A2_1-north.jpg"
 
 	removeColour '#cfcdce' 40	# Light grey
 	removeColour '#53717b' 25 C N	# Light blue
@@ -293,7 +404,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeColour '#656660' 5	# Dark grey
 	removeRegion 1070 1550 30
 	removeColour '#ffffff' 30	# White
-	runGimp "$DIR/A2/A2_2-east.jpg"
+	process "$DIR/A2/A2_2-east.jpg"
 
 	removeColour '#cfcdce' 40	# Light grey
 	removeColour '#53717b' 25 C N	# Light blue
@@ -318,7 +429,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 1670 913 30
 	removeRegion 1670 875 30
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/A2/A2_3-south.jpg"
+	process "$DIR/A2/A2_3-south.jpg"
 
 	removeColour '#cfcdce' 40	# Light grey
 	removeColour '#53717b' 25 C N	# Light blue
@@ -334,7 +445,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 100 1780 15
 	removeRegion 100 1720 15	
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/A2/A2_4-west.jpg"
+	process "$DIR/A2/A2_4-west.jpg"
 
 	removeColour '#c1c0c5' 50 C N	# Grey
 	removeColour '#6d629a' 29 C N	# Purple
@@ -389,21 +500,21 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 1334 1562 10
 	removeRegion 1336 1638 15
 	removeColour '#ffffff' 90	# White
-	runGimp "$DIR/A2/A2_5-top.jpg"
+	process "$DIR/A2/A2_5-top.jpg"
 
 
 	# A3
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A3/A3_1-north.jpg"
+	process "$DIR/A3/A3_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A3/A3_3-south.jpg"
+	process "$DIR/A3/A3_3-south.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A3/A3_4-west.jpg"
+	process "$DIR/A3/A3_4-west.jpg"
 	
 	removeColour '#adafae' 40	# Grey
 	removeRegion 160 120 50
@@ -421,25 +532,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 820 850 5 
 	removeRegion 840 950 10 
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/A3/A3_5-top.jpg"
+	process "$DIR/A3/A3_5-top.jpg"
 
 
 	# A4
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A4/A4_1-north.jpg"
+	process "$DIR/A4/A4_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A4/A4_2-east.jpg"
+	process "$DIR/A4/A4_2-east.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A4/A4_3-south.jpg"
+	process "$DIR/A4/A4_3-south.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/A4/A4_4-west.jpg"
+	process "$DIR/A4/A4_4-west.jpg"
 	
 	removeColour '#c2c2c4' 40	# Grey
 	removeRegion 260 40 15
@@ -459,25 +570,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 905 1128 75 
 	removeRegion 626 1020 5 
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/A4/A4_5-top.jpg"
+	process "$DIR/A4/A4_5-top.jpg"
 
 
 	# A5
 	removeColour '#6a8286' 35 B	# Light blue
 	removeColour '#ffffff' 100	# White	
-	runGimp "$DIR/A5/A5_1-north.jpg"
+	process "$DIR/A5/A5_1-north.jpg"
 	
 	removeColour '#6c7d87' 30 B	# Light blue
 	removeColour '#ffffff' 80	# White	
-	runGimp "$DIR/A5/A5_2-east.jpg"
+	process "$DIR/A5/A5_2-east.jpg"
 	
 	removeColour '#6c7d87' 30 B	# Light blue
 	removeColour '#ffffff' 80	# White	
-	runGimp "$DIR/A5/A5_3-south.jpg"
+	process "$DIR/A5/A5_3-south.jpg"
 
 	removeColour '#6c7d87' 30 B	# Light blue
 	removeColour '#ffffff' 80	# White	
-	runGimp "$DIR/A5/A5_4-west.jpg"
+	process "$DIR/A5/A5_4-west.jpg"
 
 	removeColour '#c2c2c4' 40	# Grey
 	removeRegion 138 762 30 
@@ -500,19 +611,20 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'A') ]; then
 	removeRegion 550 510 8 
 	removeRegion 341 654 8 
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/A5/A5_5-top.jpg"
+	process "$DIR/A5/A5_5-top.jpg"
 fi
 
 
 # ==============================================================================
 # POPULUS
 # ==============================================================================
-if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
+if [ $POPULUS ]; then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# POPULUS"
 	echo "# --------------------------------------\n"
-
+	echo "" >> $OUTPUT
+	
 	# P1
 	removeColour '#898989' 20	# Drak grey
 	removeColour '#abadac' 20	# Light grey
@@ -520,7 +632,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 415 1810 15 
 	removeRegion 410 1870 15 
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_1-north.jpg"
+	process "$DIR/P1/P1_1-north.jpg"
 
 	removeColour '#898989' 20	# Drak grey
 	removeColour '#abadac' 20	# Light grey
@@ -532,7 +644,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 300 2180 35 
 	removeRegion 360 1807 25 
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_2-east.jpg"
+	process "$DIR/P1/P1_2-east.jpg"
 
 	removeColour '#aaa9ae' 45 C N	# Blue grey
 	removeColour '#777775' 20 C N	# Grey
@@ -540,7 +652,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 721 1105 15
 	removeRegion 745 1779 10
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_3-south.jpg"
+	process "$DIR/P1/P1_3-south.jpg"
 
 	removeColour '#929699' 45 C N	# Blue grey
 	removeColour '#6d6e66' 10 C N	# Grey
@@ -548,7 +660,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 540 1200 13 
 	removeRegion 555 1826 10
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P1/P1_4-west.jpg"	
+	process "$DIR/P1/P1_4-west.jpg"	
 
 
 	# P2
@@ -582,7 +694,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeColour '#a8b0b3' 20	# Grey blue
 	removeColour '#90989b' 20	# Grey blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P2/P2_1-north.jpg"
+	process "$DIR/P2/P2_1-north.jpg"
 
 	removeColour '#4f7081' 25 C N	# Light blue
 	removeColour '#445d61' 20 C N	# Blue
@@ -606,7 +718,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 780 2310 15
 	removeRegion 680 2400 15
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P2/P2_2-east.jpg"
+	process "$DIR/P2/P2_2-east.jpg"
 
 	removeColour '#446471' 25 C N	# Light blue
 	removeColour '#384c4b' 20 C N	# Green blue
@@ -639,7 +751,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 1170 1300 10
 	removeRegion 1240 1140 10
 	removeColour '#ffffff' 45	# White
-	runGimp "$DIR/P2/P2_3-south.jpg"
+	process "$DIR/P2/P2_3-south.jpg"
 	
 	removeColour '#486877' 25 C N	# Blue
 	removeColour '#3f575b' 25 C N	# Green blue
@@ -655,7 +767,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 335 2450 10
 	removeRegion 325 2420 10
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P2/P2_4-west.jpg"
+	process "$DIR/P2/P2_4-west.jpg"
 
 	removeColour '#b1b5b8' 40 C N	# Grey
 	removeColour '#b2ad37' 35 C N	# Yellow
@@ -736,25 +848,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 498 2178 50
 	removeRegion 288 2157 50
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/P2/P2_5-top.jpg"
+	process "$DIR/P2/P2_5-top.jpg"
 
 
 	# P3
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_1-north.jpg"
+	process "$DIR/P3/P3_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_2-east.jpg"
+	process "$DIR/P3/P3_2-east.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_3-south.jpg"
+	process "$DIR/P3/P3_3-south.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P3/P3_4-west.jpg"
+	process "$DIR/P3/P3_4-west.jpg"
 	
 	removeColour '#c2c2c4' 40	# Grey
 	removeRegion 180 890 20 
@@ -775,7 +887,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 1500 1500 40 
 	removeRegion 1456 1132 10 
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/P3/P3_5-top.jpg"
+	process "$DIR/P3/P3_5-top.jpg"
 
 
 	# P4
@@ -797,7 +909,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 740 1544 15
 	removeRegion 1140 1805 15
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P4/P4_1-north.jpg"
+	process "$DIR/P4/P4_1-north.jpg"
 	
 	removeRegion 250 1410 20
 	removeColour '#4f666c' 15 C N	# Blue
@@ -817,7 +929,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 754 1279 8
 	removeRegion 624 1281 50
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/P4/P4_2-east.jpg"
+	process "$DIR/P4/P4_2-east.jpg"
 
 	removeColour '#395056' 20 C N	# Blue
 	removeColour '#2f3f3c' 15 C N	# Green blue
@@ -837,7 +949,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeColour '#adabac' 30 C N	# Purple grey
 	removeColour '#8e8b84' 30 C N	# Grey
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/P4/P4_3-south.jpg"
+	process "$DIR/P4/P4_3-south.jpg"
 	
 	removeRegion 670 1540 10
 	removeRegion 640 1475 12
@@ -848,7 +960,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeColour '#9fa196' 30 C N	# Grey
 	removeColour '#c5c3c8' 30 C N	# Purple grey
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/P4/P4_4-west.jpg"
+	process "$DIR/P4/P4_4-west.jpg"
 	
 	removeColour '#b8b8ba' 30 C N	# Grey
 	removeColour '#939391' 30 C N	# Grey
@@ -916,42 +1028,43 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'P') ]; then
 	removeRegion 2730 510 15
 	removeRegion 2727 606 10
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/P4/P4_5-top.jpg"
+	process "$DIR/P4/P4_5-top.jpg"
 fi
 
 # ==============================================================================
 # SALIX
 # ==============================================================================
-if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
+if [ $SALIX ]; then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# SALIX"
 	echo "# --------------------------------------\n"
+	echo "" >> $OUTPUT
 	
 	# S1
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S1/S1_1-north.jpg"
+	process "$DIR/S1/S1_1-north.jpg"
 	
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S1/S1_2-east.jpg"
+	process "$DIR/S1/S1_2-east.jpg"
 
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S1/S1_3-south.jpg"
+	process "$DIR/S1/S1_3-south.jpg"
 
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S1/S1_4-west.jpg"
+	process "$DIR/S1/S1_4-west.jpg"
 	
 	removeColour '#c5c4c9' 40	# Grey
 	removeRegion 950 1470 20 
@@ -980,25 +1093,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 1267 527 20 
 	removeRegion 1290 530 20 
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S1/S1_5-top.jpg"
+	process "$DIR/S1/S1_5-top.jpg"
 
 
 	# S2
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S2/S2_1-north.jpg"
+	process "$DIR/S2/S2_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S2/S2_2-east.jpg"
+	process "$DIR/S2/S2_2-east.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S2/S2_3-south.jpg"
+	process "$DIR/S2/S2_3-south.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S2/S2_4-west.jpg"
+	process "$DIR/S2/S2_4-west.jpg"
 
 	removeColour '#989896' 20 C N	# Grey
 	removeColour '#cbcacf' 20 C N
@@ -1033,7 +1146,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 872 927 20 
 	removeRegion 886 770 5 
 	removeColour '#ffffff' 35	# White
-	runGimp "$DIR/S2/S2_5-top.jpg"
+	process "$DIR/S2/S2_5-top.jpg"
 
 
 	# S3
@@ -1054,7 +1167,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#d5d3d6' 20 C N	# Purple grey
 	removeColour '#b9b7c2' 20 C N	# Blue grey
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S3/S3_1-north.jpg"
+	process "$DIR/S3/S3_1-north.jpg"
 
 	removeRegion 56 1448 15
 	removeRegion 434 1395 10
@@ -1068,7 +1181,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#d5d3d6' 20 C N	# Purple grey
 	removeColour '#b9b7c2' 20 C N	# Blue grey
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S3/S3_2-east.jpg"
+	process "$DIR/S3/S3_2-east.jpg"
 	
 	removeRegion 44 1078 20
 	removeRegion 30 1040 15
@@ -1088,7 +1201,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#d5d3d6' 20 C N	# Purple grey
 	removeColour '#b9b7c2' 20 C N	# Blue grey
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S3/S3_3-south.jpg"
+	process "$DIR/S3/S3_3-south.jpg"
 
 	removeRegion 463 1266 10
 	removeRegion 463 1234 10
@@ -1113,7 +1226,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#b9b7c2' 20 C N	# Blue grey
 	removeColour '#8e8f8a' 12	# Grey
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S3/S3_4-west.jpg"
+	process "$DIR/S3/S3_4-west.jpg"
 	
 	removeColour '#d0cfd4' 30 C N	# Blue white
 	removeColour '#7c70ae' 25 C N	# Purple
@@ -1246,7 +1359,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#7c8081' 20 C N	# Blue grey
 	removeColour '#b3b3b3' 20 C N	# Red grey
 	removeColour '#ffffff' 70	# White 
-	runGimp "$DIR/S3/S3_5-top.jpg"
+	process "$DIR/S3/S3_5-top.jpg"
 	
 	
 	# S4
@@ -1254,19 +1367,19 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#ffffff' 60	# White
 	removeRegion 140 720 55
 	removeRegion 140 770 20
-	runGimp "$DIR/S4/S4_1-north.jpg"
+	process "$DIR/S4/S4_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S4/S4_2-east.jpg"
+	process "$DIR/S4/S4_2-east.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S4/S4_3-south.jpg"
+	process "$DIR/S4/S4_3-south.jpg"
 	
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S4/S4_4-west.jpg"
+	process "$DIR/S4/S4_4-west.jpg"
 
 	removeColour '#c0c0c2' 40	# Grey
 	removeRegion 1003 975 20 
@@ -1289,7 +1402,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 750 505 20 
 	removeRegion 763 745 20 
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S4/S4_5-top.jpg"
+	process "$DIR/S4/S4_5-top.jpg"
 
 
 	# S5
@@ -1448,7 +1561,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#bab8b9' 25 C N	# Purple grey
 	removeColour '#9c9895' 25 C N	# Grey
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S5/S5_1-north.jpg"
+	process "$DIR/S5/S5_1-north.jpg"
 
 	removeRegion 2190 10 20
 	removeRegion 1960 70 20
@@ -1519,7 +1632,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#c5c5c5' 30 C N	# Red grey
 	removeColour '#7a7a7c' 30 C N	# Blue grey
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S5/S5_2-east.jpg"
+	process "$DIR/S5/S5_2-east.jpg"
 
 	removeRegion 210 1550 10
 	removeRegion 30 1300 13
@@ -1632,7 +1745,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#d6d6d8' 25 C N	# Blue grey
 	removeColour '#8c8d87' 25 C N	# Dark grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S5/S5_3-south.jpg"
+	process "$DIR/S5/S5_3-south.jpg"
 
 	removeRegion 700 1670 20
 	removeRegion 580 1700 20
@@ -1763,7 +1876,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#abaaa5' 25 C N	# Grey
 	removeColour '#c7c7c7' 25 C N	# Red grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S5/S5_4-west.jpg"
+	process "$DIR/S5/S5_4-west.jpg"
 
 	removeColour '#b4b5ba' 25	# Blue grey
 	removeRegion 1820 2180 30
@@ -1829,26 +1942,26 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 2383 1310 8
 	removeRegion 2385 1360 6
 	removeColour '#d0d0cf' 70	# Grey
-	runGimp "$DIR/S5/S5_5-top.jpg"
+	process "$DIR/S5/S5_5-top.jpg"
 
 	# S6
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	removeRegion 140 720 55
 	removeRegion 140 770 20
-	runGimp "$DIR/S6/S6_1-north.jpg"
+	process "$DIR/S6/S6_1-north.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S6/S6_2-east.jpg"
+	process "$DIR/S6/S6_2-east.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S6/S6_3-south.jpg"
+	process "$DIR/S6/S6_3-south.jpg"
 
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S6/S6_4-west.jpg"
+	process "$DIR/S6/S6_4-west.jpg"
 
 	removeColour '#b3b3b3' 30 C N	# Light grey
 	removeColour '#898987' 30 C N	# Dark grey
@@ -1931,29 +2044,29 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 534 1437 20 
 	removeRegion 480 1145 20 
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S6/S6_5-top.jpg"
+	process "$DIR/S6/S6_5-top.jpg"
 
 
 	# S7
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S7/S7_1-north.jpg"
+	process "$DIR/S7/S7_1-north.jpg"
 
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S7/S7_2-east.jpg"
+	process "$DIR/S7/S7_2-east.jpg"
 	
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#a4aaa6' 20	# Grey blue
 	removeColour '#506761' 12	# Green blue
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S7/S7_3-south.jpg"
+	process "$DIR/S7/S7_3-south.jpg"
 	
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#a4aaa6' 20	# Grey blue
 	removeColour '#506761' 12	# Green blue
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S7/S7_4-west.jpg"
+	process "$DIR/S7/S7_4-west.jpg"
 
 	removeColour '#aaaaaa' 50	# Grey
 	removeColour '#6c600c' 25	# Yellow
@@ -2023,25 +2136,25 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 1220 1464 8
 	removeRegion 1243 1191 8
 	removeColour '#ffffff' 60	# White
-	runGimp "$DIR/S7/S7_5-top.jpg"
+	process "$DIR/S7/S7_5-top.jpg"
 
 
 	# S8
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
-	runGimp "$DIR/S8/S8_1-north.jpg"
+	process "$DIR/S8/S8_1-north.jpg"
 
 	removeColour '#6c7c7b' 30 B	# Blue
 	removeColour '#b9c2c1' 50	# Light blue
-	runGimp "$DIR/S8/S8_2-east.jpg"
+	process "$DIR/S8/S8_2-east.jpg"
 	
 	removeColour '#6c7c7b' 30 B	# Blue
 	removeColour '#b9c2c1' 50	# Light blue
-	runGimp "$DIR/S8/S8_3-south.jpg"
+	process "$DIR/S8/S8_3-south.jpg"
 
 	removeColour '#6c7c7b' 30 B	# Blue
 	removeColour '#b9c2c1' 50	# Light blue
-	runGimp "$DIR/S8/S8_4-west.jpg"
+	process "$DIR/S8/S8_4-west.jpg"
 
 	removeColour '#8f9092' 40	# Grey
 	removeRegion 85 1985 25
@@ -2078,7 +2191,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 1520 1038 5
 	removeRegion 1466 1036 20
 	removeColour '#ffffff' 80	# White
-	runGimp "$DIR/S8/S8_5-top.jpg"
+	process "$DIR/S8/S8_5-top.jpg"
 	
 	
 	# S9
@@ -2093,7 +2206,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#5c7172' 20 C N	# Green blue
 	removeColour '#afaeaa' 30 C N	# Grey 
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S9/S9_1-north.jpg"
+	process "$DIR/S9/S9_1-north.jpg"
 
 	removeRegion 310 777 19
 	removeRegion 335 799 19
@@ -2120,7 +2233,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S9/S9_2-east.jpg"
+	process "$DIR/S9/S9_2-east.jpg"
 	
 	removeRegion 11 522 20
 	removeRegion 105 573 20
@@ -2147,7 +2260,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S9/S9_3-south.jpg"
+	process "$DIR/S9/S9_3-south.jpg"
 
 	removeRegion 34 828 15
 	removeRegion 100 800 15
@@ -2171,7 +2284,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#344f48' 15 C N	# Green blue
 	removeColour '#afaeaa' 30 C N	# Grey 
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S9/S9_4-west.jpg"
+	process "$DIR/S9/S9_4-west.jpg"
 
 	removeColour '#b1afb4' 40	# Purple white
 	removeRegion 350 700 30
@@ -2257,7 +2370,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 850 2080 25
 	removeRegion 860 2100 25
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S9/S9_5-top.jpg"
+	process "$DIR/S9/S9_5-top.jpg"
 	
 
 	# S10
@@ -2291,7 +2404,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S10/S10_1-north.jpg"
+	process "$DIR/S10/S10_1-north.jpg"
 
 	removeRegion 456 1211 15
 	removeRegion 440 1270 15
@@ -2314,7 +2427,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S10/S10_2-east.jpg"
+	process "$DIR/S10/S10_2-east.jpg"
 	
 	removeRegion 575 1166 15
 	removeRegion 583 1286 15
@@ -2337,7 +2450,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S10/S10_3-south.jpg"
+	process "$DIR/S10/S10_3-south.jpg"
 	
 	removeRegion 1013 1513 25
 	removeRegion 567 1285 15
@@ -2360,7 +2473,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#998c93' 20 C N	# Purple grey
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S10/S10_4-west.jpg"
+	process "$DIR/S10/S10_4-west.jpg"
 	
 	removeRegion 650 83 12
 	removeRegion 1050 130 12
@@ -2396,7 +2509,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 1440 1520 20
 	removeRegion 1432 1527 20
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S10/S10_5-top.jpg"
+	process "$DIR/S10/S10_5-top.jpg"
 	
 
 	# S11
@@ -2410,7 +2523,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S11/S11_1-north.jpg"
+	process "$DIR/S11/S11_1-north.jpg"
 
 	removeRegion 65 1210 20
 	removeColour '#6f726b' 20	# Grey
@@ -2421,7 +2534,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S11/S11_2-east.jpg"
+	process "$DIR/S11/S11_2-east.jpg"
 
 	removeRegion 70 860 20
 	removeRegion 76 900 20
@@ -2436,7 +2549,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S11/S11_3-south.jpg"
+	process "$DIR/S11/S11_3-south.jpg"
 
 	removeColour '#6f726b' 20	# Grey
 	removeColour '#57573b' 20 C N	# Green grey
@@ -2446,7 +2559,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S11/S11_4-west.jpg"
+	process "$DIR/S11/S11_4-west.jpg"
 	
 	removeColour '#c0babc' 40	# Pink Grey
 	removeRegion 90 670 20
@@ -2513,7 +2626,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 2300 587 30
 	removeRegion 2493 740 7
 	removeColour '#ffffff' 70	# White
-	runGimp "$DIR/S11/S11_5-top.jpg"
+	process "$DIR/S11/S11_5-top.jpg"
 	
 
 	# S12
@@ -2527,7 +2640,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#b5b6b8' 30 C N	# Blue grey
 	removeColour '#9f9f97' 30 C N	# Grey
 	removeColour '#ffffff' 60	# White 
-	runGimp "$DIR/S12/S12_1-north.jpg"
+	process "$DIR/S12/S12_1-north.jpg"
 	
 	removeRegion 1510 1480 15
 	removeRegion 1640 1200 15
@@ -2548,7 +2661,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#4d6f79' 30 C N	# Blue
 	removeColour '#aaa6a3' 30 C N	# Grey
 	removeColour '#ffffff' 70	# White 
-	runGimp "$DIR/S12/S12_2-east.jpg"
+	process "$DIR/S12/S12_2-east.jpg"
 	
 	removeRegion 700 1220 8
 	removeRegion 730 1220 10
@@ -2561,7 +2674,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#b5b6b8' 30 C N	# Blue grey
 	removeColour '#9f9f97' 30 C N	# Grey
 	removeColour '#ffffff' 60	# White 
-	runGimp "$DIR/S12/S12_3-south.jpg"
+	process "$DIR/S12/S12_3-south.jpg"
 	
 	removeRegion 1450 1575 20
 	removeRegion 1400 1480 15
@@ -2596,7 +2709,7 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeColour '#4d6f79' 30 C N	# Blue
 	removeColour '#aaa6a3' 30 C N	# Grey
 	removeColour '#ffffff' 60	# White 
-	runGimp "$DIR/S12/S12_4-west.jpg"
+	process "$DIR/S12/S12_4-west.jpg"
 
 	removeColour '#a8b7bc' 25	# Blue
 	removeRegion 1080 200 15
@@ -2646,5 +2759,5 @@ if [ "$1" = '' ] || [ $(echo "$1" | grep 'S') ]; then
 	removeRegion 412 256 60
 	removeRegion 435 257 60
 	removeColour '#ffffff' 60	# White 
-	runGimp "$DIR/S12/S12_5-top.jpg"
+	process "$DIR/S12/S12_5-top.jpg"
 fi
