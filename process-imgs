@@ -29,8 +29,9 @@
 # ==============================================================================
 # ==============================================================================
 
-# Main photo directory
+# Default photo directory and projected area output file
 DIR="/home/peet/Documents/Data/Hydralab/Photos"
+OUTPUT="$DIR/Projected_area.dat"
 
 # List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
@@ -45,11 +46,6 @@ OPERATIONS=""
 
 # Global var to hold reference ball diameter in mm
 BALL_DIAM=62
-
-# Create output file for processed areas (will overwrite existing file)
-OUTPUT="$DIR/Projected_area.dat"
-echo " SPECIMEN          IMG_PIX   TREE_PIX       %   PIX_AREA 1 (MM2)   TREE_AREA 1 (M2)   PIX_AREA 2 (MM2)   TREE_AREA 2 (M2)   PIX_AREA AVRG (MM2)   TREE_AREA AVRG (M2)" > $OUTPUT
-echo "======================================================================================================================================================================" >> $OUTPUT
 
 # Process command line options
 while getopts ":rcaAPS" opt; do
@@ -87,6 +83,12 @@ while getopts ":rcaAPS" opt; do
   esac
 done
 
+# Create output file for processed areas (will overwrite existing file)
+if [ $CALC_AREA ]; then
+	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   PIX_AREA 1 (MM2)   TREE_AREA 1 (M2)   PIX_AREA 2 (MM2)   TREE_AREA 2 (M2)   PIX_AREA AVRG (MM2)   TREE_AREA AVRG (M2)" > $OUTPUT
+	echo "======================================================================================================================================================================" >> $OUTPUT
+fi
+
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
@@ -104,17 +106,17 @@ removeColour() {
 	fi
 	
 	# Get colour channel to process
-	local SELECT_CHANNEL=""
+	local selectChannel=""
 	if [ "$3" = 'C' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+		selectChannel="SELECT-CRITERION-COMPOSITE"
 	elif [ "$3" = 'R' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-R"
+		selectChannel="SELECT-CRITERION-R"
 	elif [ "$3" = 'G' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-G"
+		selectChannel="SELECT-CRITERION-G"
 	elif [ "$3" = 'B' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-B"
+		selectChannel="SELECT-CRITERION-B"
 	elif [ "$3" = '' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+		selectChannel="SELECT-CRITERION-COMPOSITE"
 	else
 		# Incorrect arg
 		echo "\n  *** Incorrect channel option to removeColour() ***\n"
@@ -122,13 +124,13 @@ removeColour() {
 	fi
 	
 	# Apply anti-aliasing or not
-	local ANTI_ALIAS="TRUE"
+	local antiAlias="TRUE"
 	if [ "$4" = 'N' ]; then
-		ANTI_ALIAS="FALSE"
+		antiAlias="FALSE"
 	fi
 	
 	# Select specified colour
-	OPERATIONS="$OPERATIONS (gimp-by-color-select-full drawable \"$1\" $2 $SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL)"
+	OPERATIONS="$OPERATIONS (gimp-by-color-select-full drawable \"$1\" $2 $SELECT_TYPE $antiAlias $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $selectChannel)"
 	
 	# Fill in selection with white
 	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
@@ -152,17 +154,17 @@ removeRegion() {
 	fi
 	
 	# Get colour channel to process
-	local SELECT_CHANNEL=""
+	local selectChannel=""
 	if [ "$4" = 'C' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+		selectChannel="SELECT-CRITERION-COMPOSITE"
 	elif [ "$4" = 'R' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-R"
+		selectChannel="SELECT-CRITERION-R"
 	elif [ "$4" = 'G' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-G"
+		selectChannel="SELECT-CRITERION-G"
 	elif [ "$4" = 'B' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-B"
+		selectChannel="SELECT-CRITERION-B"
 	elif [ "$4" = '' ]; then
-		SELECT_CHANNEL="SELECT-CRITERION-COMPOSITE"
+		selectChannel="SELECT-CRITERION-COMPOSITE"
 	else
 		# Incorrect arg
 		echo "\n  *** Incorrect channel option to removeRegion() ***\n"
@@ -170,13 +172,13 @@ removeRegion() {
 	fi
 	
 	# Apply anti-aliasing or not
-	local ANTI_ALIAS="TRUE"
+	local antiAlias="TRUE"
 	if [ "$5" = 'N' ]; then
-		ANTI_ALIAS="FALSE"
+		antiAlias="FALSE"
 	fi
 	
 	# Select specified contiguous colour region
-	OPERATIONS="$OPERATIONS (gimp-fuzzy-select-full drawable $1 $2 $3 $SELECT_TYPE $ANTI_ALIAS $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $SELECT_CHANNEL)"
+	OPERATIONS="$OPERATIONS (gimp-fuzzy-select-full drawable $1 $2 $3 $SELECT_TYPE $antiAlias $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $selectChannel)"
 	
 	# Fill in selection with white
 	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
@@ -190,23 +192,23 @@ removeRegion() {
 # ==============================================================================
 runGimp() {
 	# Load image
-	local CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$1\" \"$1\")))"
+	local gimpCmd="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$1\" \"$1\")))"
 	
 	# Get drawable
-	CMD="$CMD (drawable (car (gimp-image-get-active-layer image))) )"
+	gimpCmd="$gimpCmd (drawable (car (gimp-image-get-active-layer image))) )"
 	
-	# Previously specified commands from global var
-	CMD="$CMD $OPERATIONS"
+	# Retrieve previously specified commands from global var
+	gimpCmd="$gimpCmd $OPERATIONS"
 	
 	# Save image
-	local OUT="${1%.*}_mod.jpg"
-	CMD="$CMD (gimp-file-save RUN-NONINTERACTIVE image drawable \"$OUT\" \"$OUT\")"
+	local outFile="${1%.*}_mod.jpg"
+	gimpCmd="$gimpCmd (gimp-file-save RUN-NONINTERACTIVE image drawable \"$outFile\" \"$outFile\")"
 	
 	# Close image
-	CMD="$CMD (gimp-image-delete image) )"
+	gimpCmd="$gimpCmd (gimp-image-delete image) )"
 	
-	# Run gimp script
-	$(gimp -i -b "$CMD" -b '(gimp-quit TRUE)' 2>/dev/null)
+	# Run gimp script and redirect errors
+	$(gimp -i -b "$gimpCmd" -b '(gimp-quit TRUE)' 2>/dev/null)
 	
 	# Reset list of GIMP commands in global var
 	OPERATIONS=""
@@ -219,29 +221,31 @@ runGimp() {
 #	$1 - Input file
 # ==============================================================================
 calcArea() {
-	# Remove file extension
-	local IN="${1%.jpg}"
+	# Get filenames
+	local modImg="${1%.jpg}_mod.jpg"
+	local tmpFile="${1%.jpg}_mod.txt"
+	local ballImg="${1%.jpg}_ball.jpg"
 	
 	# Get total number of pixels in image
-	local width=$(imageinfo --width $IN"_mod.jpg")
-	local height=$(imageinfo --height $IN"_mod.jpg")
+	local width=$(imageinfo --width "$modImg")
+	local height=$(imageinfo --height "$modImg")
 	local totalPixels=$(echo "$width * $height" | bc)
 
 	# Count number of tree pixels - ignore any colours > rgb(250,250,250)
-	$(convert $IN"_mod.jpg" -format %c histogram:info: | sort -nr > $IN"_mod.txt")
-	$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' $IN"_mod.txt")
-	local treePixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' $IN"_mod.txt")
+	$(convert "$modImg" -format %c histogram:info: | sort -nr > "$tmpFile")
+	$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' "$tmpFile")
+	local treePixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' "$tmpFile")
 	local treePcnt=$(echo "scale=2; $treePixels / $totalPixels * 100" | bc)
-	rm $IN"_mod.txt"
+	rm "$tmpFile"
 	
 	# Determine how many balls in original image
-	local numBalls=$(ls -1 $IN"_ball"* | wc -l)
+	local numBalls=$(ls -1 "${ballImg%.jpg}"* | wc -l)
 
 	if [ $numBalls -eq 1 ]; then
 		# Get sinlge pixel dimensions
-		width=$(imageinfo --width $IN"_ball.jpg")
+		width=$(imageinfo --width "$ballImg")
 		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
-		height=$(imageinfo --height $IN"_ball.jpg")
+		height=$(imageinfo --height "$ballImg")
 		local pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
 
 		# Determine single pixel area
@@ -251,15 +255,15 @@ calcArea() {
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
 		
 		# Output results to file
-		FMT=" %-15s %9i %10i %7.2f %18.3f %18.4f %18s %18s %21.3f %21.4f\n"
-		printf "$FMT" $(basename "$IN") "$totalPixels" "$treePixels" "$treePcnt" "$pixelArea" "$treeArea" "N/a" "N/a" "$pixelArea" "$treeArea" >> "$OUTPUT"
+		local format=" %-15s %9i %10i %7.2f %18.3f %18.4f %18s %18s %21.3f %21.4f\n"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$pixelArea" "$treeArea" "N/a" "N/a" "$pixelArea" "$treeArea" >> "$OUTPUT"
 		
 	elif [ $numBalls -eq 2 ]; then
 		# Ball 1
 		# Get sinlge pixel dimensions
-		width=$(imageinfo --width $IN"_ball-1.jpg")
+		width=$(imageinfo --width "${ballImg%.jpg}-1.jpg")
 		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
-		height=$(imageinfo --height $IN"_ball-1.jpg")
+		height=$(imageinfo --height "${ballImg%.jpg}-1.jpg")
 		local pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
 
 		# Determine single pixel area
@@ -270,9 +274,9 @@ calcArea() {
 
 		# Ball 2
 		# Get sinlge pixel dimensions
-		width=$(imageinfo --width $IN"_ball-2.jpg")
+		width=$(imageinfo --width "${ballImg%.jpg}-2.jpg")
 		pixelWidth=$(echo "scale=4; $BALL_DIAM / $width" | bc)
-		height=$(imageinfo --height $IN"_ball-2.jpg")
+		height=$(imageinfo --height "${ballImg%.jpg}-2.jpg")
 		pixelHeight=$(echo "scale=4; $BALL_DIAM / $height" | bc)
 
 		# Determine single pixel area
@@ -287,8 +291,8 @@ calcArea() {
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
 		
 		# Output results to file
-		FMT=" %-15s %9i %10i %7.2f %18.3f %18.4f %18.3f %18.4f %21.3f %21.4f\n"
-		printf "$FMT" $(basename "$IN") "$totalPixels" "$treePixels" "$treePcnt" "$pixelAreaA" "$treeAreaA" "$pixelAreaB" "$treeAreaB" "$pixelArea" "$treeArea" >> "$OUTPUT"
+		local format=" %-15s %9i %10i %7.2f %18.3f %18.4f %18.3f %18.4f %21.3f %21.4f\n"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$pixelAreaA" "$treeAreaA" "$pixelAreaB" "$treeAreaB" "$pixelArea" "$treeArea" >> "$OUTPUT"
 	fi
 }
 
