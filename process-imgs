@@ -20,18 +20,20 @@
 #		process-imgs [OPTIONS]
 #		
 #	Options:
-#		-a	Do everything for all species
 #		-r	Remove background colours / objects with GIMP
 #		-c	Calculate projected area (requires processed images)
 #		-A	Process Alnus specimens
 #		-P	Process Populus specimens
 #		-S	Process Salix specimens
+#
+#	Notes:
+#		If no specimen argument passed to script, then all specimens processed
 # ==============================================================================
 # ==============================================================================
 
 # Default photo directory and projected area output file
 DIR="/home/peet/Documents/Data/Hydralab/Photos"
-OUTPUT="$DIR/Projected_area.dat"
+AP_FILE="$DIR/Projected_area.dat"
 
 # List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
@@ -50,13 +52,6 @@ BALL_DIAM=62
 # Process command line options
 while getopts ":rcaAPS" opt; do
   case $opt in
-    a)
-      RUN_GIMP=1
-      CALC_AREA=1
-      ALNUS=1
-      POPULUS=1
-      SALIX=1
-      ;;
     r)
       RUN_GIMP=1
       ;;
@@ -83,12 +78,18 @@ while getopts ":rcaAPS" opt; do
   esac
 done
 
-# Create output file for processed areas (will overwrite existing file)
-if [ $CALC_AREA ]; then
-	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   AP_1 (M2)   AP_2 (M2)   AP (M2)" > $OUTPUT
-	echo "================================================================================" >> $OUTPUT
+# Process all specimens if no specimen argument passed to script
+if [ !$ALNUS ] && [ !$POPULUS ] && [ !$SALIX ]; then
+	ALNUS=1
+	POPULUS=1
+	SALIX=1
 fi
 
+# Create output file for processed areas (will overwrite existing file)
+if [ $CALC_AREA ]; then
+	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   AP_1 (M2)   AP_2 (M2)   AP (M2)" > $AP_FILE
+	echo "================================================================================" >> $AP_FILE
+fi
 
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
@@ -256,7 +257,7 @@ calcArea() {
 		
 		# Output results to file
 		local format=" %-15s %9i %10i %7.2f %11.4f %11s %9.4f\n"
-		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "N/a" "$treeArea" >> "$OUTPUT"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "N/a" "$treeArea" >> "$AP_FILE"
 		
 	elif [ $numBalls -eq 2 ]; then
 		# Ball 1
@@ -292,7 +293,7 @@ calcArea() {
 		
 		# Output results to file
 		local format=" %-15s %9i %10i %7.2f %11.4f %11.4f %9.4f\n"
-		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeAreaA" "$treeAreaB" "$treeArea" >> "$OUTPUT"
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeAreaA" "$treeAreaB" "$treeArea" >> "$AP_FILE"
 	fi
 }
 
@@ -306,13 +307,14 @@ process() {
 	# Notify
 	echo "  Processing: $(basename $1)"
 
-	# Process image
+	# Remove background colour / objects
 	if [ $RUN_GIMP ]; then
 		echo -n "    Running GIMP... "
 		runGimp $1
 		echo "done"
 	fi
 	
+	# Calculate projected area
 	if [ $CALC_AREA ]; then
 		echo -n "    Calculating Ap... "
 		calcArea $1
@@ -516,7 +518,7 @@ if [ $ALNUS ]; then
 	if [ $CALC_AREA ]; then
 		echo "  Processing: A3_2-east.jpg"
 		format=" %-15s %9s %10s %7s %11s %11s %9s\n"
-		printf "$format" "A3_2-east.jpg" "N/a" "N/a" "N/a" "N/a" "N/a" "N/a" >> "$OUTPUT"
+		printf "$format" "A3_2-east.jpg" "N/a" "N/a" "N/a" "N/a" "N/a" "N/a" >> "$AP_FILE"
 		echo "    Calculating Ap... done\n"
 	fi
 
@@ -635,7 +637,11 @@ if [ $POPULUS ]; then
 	echo "\n# --------------------------------------"
 	echo "# POPULUS"
 	echo "# --------------------------------------\n"
-	echo "" >> $OUTPUT
+
+	# Add delimiter in projected area file
+	if [ $ALNUS ]; then
+		echo "" >> $AP_FILE
+	fi
 	
 	# P1
 	removeColour '#898989' 20	# Drak grey
@@ -1021,7 +1027,7 @@ if [ $POPULUS ]; then
 	removeRegion 530 540 15
 	removeRegion 1510 350 15
 	removeRegion 1630 126 60
-	removeRegion 742 348 60
+	removeRegion 742 348 39
 	removeRegion 724 486 39
 	removeRegion 730 553 39
 	removeRegion 2060 310 15
@@ -1052,7 +1058,11 @@ if [ $SALIX ]; then
 	echo "\n# --------------------------------------"
 	echo "# SALIX"
 	echo "# --------------------------------------\n"
-	echo "" >> $OUTPUT
+	
+	# Add delimiter in projected area file
+	if [ $ALNUS ] || [ $POPULUS ]; then
+		echo "" >> $AP_FILE
+	fi
 	
 	# S1
 	removeColour '#8399a7' 20 B
