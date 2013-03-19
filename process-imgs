@@ -512,6 +512,14 @@ if [ $ALNUS ]; then
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A3/A3_1-north.jpg"
 
+	# Insert empty line into projected area output file for missing A3_2-east.jpg photo
+	if [ $CALC_AREA ]; then
+		echo "  Processing: A3_2-east.jpg"
+		format=" %-15s %9s %10s %7s %11s %11s %9s\n"
+		printf "$format" "A3_2-east.jpg" "N/a" "N/a" "N/a" "N/a" "N/a" "N/a" >> "$OUTPUT"
+		echo "    Calculating Ap... done\n"
+	fi
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A3/A3_3-south.jpg"
@@ -664,8 +672,9 @@ if [ $POPULUS ]; then
 	removeRegion 540 1200 13 
 	removeRegion 555 1826 10
 	removeColour '#ffffff' 60	# White
-	process "$DIR/P1/P1_4-west.jpg"	
+	process "$DIR/P1/P1_4-west.jpg"
 
+	process "$DIR/P1/P1_5-top.jpg"
 
 	# P2
 	removeColour '#44606b' 15	# Dark blue
