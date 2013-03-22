@@ -1,16 +1,20 @@
 #!/bin/sh
 
-# ==============================================================================
-# ==============================================================================
+viewHelp () {
+cat << EOF
+
+# =============================================================================
 # PROCESS HYDRALAB TREE PHOTOS
 #
-# 	Uses GIMP's command line interface to remove background colour / objects.
+# 	Uses GIMP's command line interface to remove non-tree pixels.
 #	See GIMP > 'Help' > 'Procedure browser' for more information on the
 #	commands used here.
 #
 #	It then optionally calculates the projected area for each of the
 #	processed tree images and outputs the results to a file.
 #	
+#	Leaf areas can also be determined from separate leaf scans.
+#
 #	Requirements:
 #		* GIMP >=2.6
 #		* imageinfo
@@ -22,14 +26,19 @@
 #	Options:
 #		-r	Remove background colours / objects with GIMP
 #		-c	Calculate projected area (requires processed images)
+#		-l	Calculate leaf area
 #		-A	Process Alnus specimens
 #		-P	Process Populus specimens
 #		-S	Process Salix specimens
+#		-h	View this help text
 #
 #	Notes:
-#		If no specimen argument passed to script, then all specimens processed
-# ==============================================================================
-# ==============================================================================
+#		If no species argument present then all specimens processed
+#
+# =============================================================================
+
+EOF
+}
 
 # Default photo directory and projected area output file
 DIR="/home/peet/Documents/Data/Hydralab/Photos"
@@ -43,40 +52,57 @@ RADIUS_Y="0.0"
 SAMPLE_MERGED="FALSE"
 SELECT_TRANSPARENT="TRUE"
 
-# Global var to hold dynamic list of GIMP commands
-OPERATIONS=""
+# Other global vars
+OPERATIONS=""	# Dynamic list of GIMP commands
+BALL_DIAM=62	# Reference ball diameter in mm
+DPI=300			# Leaf scanner DPI
+INCH_MM=25.4	# Inch to mm conversion
 
-# Global var to hold reference ball diameter in mm
-BALL_DIAM=62
 
-# Process command line options
-while getopts ":rcaAPS" opt; do
-  case $opt in
-    r)
-      RUN_GIMP=1
-      ;;
-    c)
-      CALC_AREA=1
-      ;;
-    A)
-      ALNUS=1
-      ;;
-    P)
-      POPULUS=1
-      ;;
-    S)
-      SALIX=1
-      ;;
-    \?)
-      echo "\n  *** Invalid option: -$OPTARG ***\n"
-      exit 1
-      ;;
-    :)
-      echo "\n  *** Option -$OPTARG requires an argument ***\n"
-      exit 1
-      ;;
-  esac
+# Process command line options (add : in front of any option that requires an arg)
+while getopts ":rclaAPSh" opt; do
+	case $opt in
+		r)
+			RUN_GIMP=1
+			;;
+		c)
+			CALC_AREA=1
+			;;
+		l)
+			LEAF_AREA=1
+			;;
+		A)
+			ALNUS=1
+			;;
+		P)
+			POPULUS=1
+			;;
+		S)
+			SALIX=1
+			;;
+		h)
+			viewHelp
+			exit 1
+			;;
+		\?)
+			viewHelp
+			echo "\n  *** Invalid option: -$OPTARG ***\n"
+			exit 1
+			;;
+		:)
+			viewHelp
+			echo "\n  *** Option -$OPTARG requires an argument ***\n"
+			exit 1
+			;;
+	esac
 done
+
+# Check that 
+if [ !$RUN_GIMP ] && [ !$CALC_AREA ] && [ !$LEAF_AREA ]; then
+	viewHelp
+	echo "\n  *** Please specify at least one action [-r|c|l] ***\n"
+	exit 1
+fi
 
 # Process all specimens if no specimen argument passed to script
 if [ !$ALNUS ] && [ !$POPULUS ] && [ !$SALIX ]; then
@@ -295,6 +321,16 @@ calcArea() {
 		local format=" %-15s %9i %10i %7.2f %11.4f %11.4f %9.4f\n"
 		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeAreaA" "$treeAreaB" "$treeArea" >> "$AP_FILE"
 	fi
+}
+
+
+# ==============================================================================
+# CALCULATE LEAF AREA USING SCANNER DPI
+#
+#	$1 - Input file
+# ==============================================================================
+leafArea() {
+	
 }
 
 
