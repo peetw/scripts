@@ -40,9 +40,10 @@ cat << EOF
 EOF
 }
 
-# Default photo directory and projected area output file
+# Default photo directory and output files
 DIR="/home/peet/Documents/Data/Hydralab/Photos"
 AP_FILE="$DIR/Projected_area.dat"
+LEAF_FILE="$DIR/Leaf_area.dat"
 
 # List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
@@ -60,7 +61,7 @@ INCH_MM=25.4	# Inch to mm conversion
 
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts ":rclaAPSh" opt; do
+while getopts ":rclAPSh" opt; do
 	case $opt in
 		r)
 			RUN_GIMP=1
@@ -98,23 +99,29 @@ while getopts ":rclaAPSh" opt; do
 done
 
 # Check that 
-if [ !$RUN_GIMP ] && [ !$CALC_AREA ] && [ !$LEAF_AREA ]; then
+if [ ! $RUN_GIMP ] && [ ! $CALC_AREA ] && [ ! $LEAF_AREA ]; then
 	viewHelp
 	echo "\n  *** Please specify at least one action [-r|c|l] ***\n"
 	exit 1
 fi
 
 # Process all specimens if no specimen argument passed to script
-if [ !$ALNUS ] && [ !$POPULUS ] && [ !$SALIX ]; then
+if [ ! $ALNUS ] && [ ! $POPULUS ] && [ ! $SALIX ]; then
 	ALNUS=1
 	POPULUS=1
 	SALIX=1
 fi
 
-# Create output file for processed areas (will overwrite existing file)
+# Create output file for processed areas (will overwrite any existing file)
 if [ $CALC_AREA ]; then
 	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   AP_1 (M2)   AP_2 (M2)   AP (M2)" > $AP_FILE
 	echo "================================================================================" >> $AP_FILE
+fi
+
+# Create output file for leaf areas (will overwrite any existing file)
+if [ $LEAF_AREA ]; then
+	echo " SPECIMEN            IMG_WIDTH_MM   IMG_HEIGHT_MM   LEAF_AREA_MM2      %" > $LEAF_FILE
+	echo "=========================================================================" >> $LEAF_FILE
 fi
 
 # ==============================================================================
@@ -330,7 +337,31 @@ calcArea() {
 #	$1 - Input file
 # ==============================================================================
 leafArea() {
+	# Get image size in pixels
+	local width_pix=$(imageinfo --width "$1")
+	local height_pix=$(imageinfo --height "$1")
 	
+	# Convert to actual size using scanner DPI
+	local width_mm=$(echo "$width_pix $DPI $INCH_MM" | awk '{printf("%.0f", $1 / $2 * $3)}')
+	local height_mm=$(echo "$height_pix $DPI $INCH_MM" | awk '{printf("%.0f", $1 / $2 * $3)}')
+	local imageArea=$(echo "$width_mm $height_mm" | awk '{printf("%.0f", $1 * $2)}')
+
+	# Calculate leaf area - ignore any colours > rgb(250,250,250)
+	local tmpFile="${1%.jpg}_mod.txt"
+	$(convert "$1" -format %c histogram:info: | sort -nr > "$tmpFile")
+	$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' "$tmpFile")
+	local leafPixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' "$tmpFile")
+	local leafArea=$(echo "$leafPixels $INCH_MM $DPI" | awk '{printf("%.0f", $1 * ($2/$3)^2)}')
+
+	# Calculate percentage of total image area
+	local leafPcnt=$(echo "$leafArea $imageArea" | awk '{printf("%.1f", $1 / $2 * 100)}')
+
+	# Output results to file
+	local format="%-20s %12i %15i %15i %6.1f\n"
+	printf "$format" $(basename "$1") "$width_mm" "$height_mm" "$leafArea" "$leafPcnt" >> "$LEAF_FILE"
+
+	# Remove tmp file
+	rm "$tmpFile"
 }
 
 
@@ -365,7 +396,7 @@ process() {
 # ==============================================================================
 # ALNUS
 # ==============================================================================
-if [ $ALNUS ]; then
+if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# ALNUS"
@@ -668,7 +699,7 @@ fi
 # ==============================================================================
 # POPULUS
 # ==============================================================================
-if [ $POPULUS ]; then
+if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# POPULUS"
@@ -1089,7 +1120,7 @@ fi
 # ==============================================================================
 # SALIX
 # ==============================================================================
-if [ $SALIX ]; then
+if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# SALIX"
@@ -2819,4 +2850,32 @@ if [ $SALIX ]; then
 	removeRegion 435 257 60
 	removeColour '#ffffff' 60	# White 
 	process "$DIR/S12/S12_5-top.jpg"
+fi
+
+
+if [ $LEAF_AREA ]; then
+	# Notify
+	echo "\n# --------------------------------------"
+	echo "# LEAF AREA"
+	echo "# --------------------------------------\n"
+	
+	# Find all leaf photos
+	files=$(find $DIR/ -type f -name '*_leaf_*.jpg' | sort)
+	
+	# Loop through each photo
+	species="A"
+	for file in $files; do
+		# Notify
+		echo "  Processing: $(basename $file)"
+		
+		# Format output file
+		tmp=$(basename "$file" | sed -E 's/^([APS]).*/\1/')
+		if [ "$species" != "$tmp" ]; then
+			echo "" >> "$LEAF_FILE"
+			species="$tmp"
+		fi
+		
+		# Calculate leaf area
+		leafArea "$file"
+	done
 fi
