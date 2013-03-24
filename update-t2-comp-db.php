@@ -1,25 +1,12 @@
 #!/usr/bin/php
 <?php
-
-/* This scipt runs whenever the cache scraper is run on desktop@home
- *
- * Adds all prices to a new table in the wwwEveToolsT2Comps database
- * Calculates sell price based on 5% profit
- */
-
-
-/* TO DO
- *
- */
-
-
 // Convert price file to correct format
 exec("sed -e 's/<\/td>/ /g' -e 's/<\/tr>//g' -e 's/<[a-z][a-z]>//g' -e 's/<[a-z][a-z][a-z][a-z]*>//g' -e 's/<\/[a-z][a-z][a-z][a-z]*>//g' -e '/Components/d' -e '/Material/d' -e 's/.$//' -e '/^$/d' /home/peet/prices.html > /home/peet/prices.dat");
 
-// Get current date and time
+// Get current date
 $date = gmdate("Y-m-d");
 
-// Set up connection to eve_tools_API MySQL database
+// Set up connections to each database
 $username = "eve_tools_admin";
 $password = "eve_tools_admin_pw";
 $wwwDB = "eve_tools";
@@ -90,9 +77,6 @@ while ($i < $num) {
 		$j++;
 	}
 
-	// Update total cost to include 5% profit
-//	$totalCost = round($totalCost*1.05,2);
-
 	// Add manufacture price to table
 	$itemName = mysql_result($result, $i, "item");
 	$query = "UPDATE t2_comps SET manufacture_cost='".$totalCost."' WHERE item='".$itemName."' AND date='".$date."'";
@@ -101,13 +85,10 @@ while ($i < $num) {
 $i++;
 }
 
-
 // Close connections to MySQL
 mysql_close($db1);
 mysql_close($db2);
 
-
 // Delete price files
-//exec("rm -f /home/peet/prices.*");
-
+exec("rm -f /home/peet/prices.*");
 ?>
