@@ -1,0 +1,109 @@
+#!/bin/sh
+
+viewHelp () {
+cat << EOF
+
+# =============================================================================
+# SYNC MYSQL DATABASES BETWEEN DESKTOP AND SERVER
+#
+#	Usage:
+#		sync-db [OPTIONS] -D database_name [-T table_name]
+#		
+#	Options:
+#		-f	Sync from server (default: to server)
+#		-s	Only transfer schema (default: all data)
+#		-h	View this help text
+#
+# =============================================================================
+
+EOF
+}
+
+# Process command line options (add : in front of any option that requires an arg)
+while getopts ":fsD:T:" opt; do
+	case $opt in
+		f)
+			FROM_SERVER=1
+			;;
+		s)
+			NO_DATA="--no-data"
+			;;
+		D)
+			DB="$OPTARG"
+			;;
+		T)
+			TABLE="$OPTARG"
+			;;
+		h)
+			viewHelp
+			exit 1
+			;;
+		\?)
+			viewHelp
+			echo "\n  *** Invalid option: -$OPTARG ***\n"
+			exit 1
+			;;
+		:)
+			viewHelp
+			echo "\n  *** Option -$OPTARG requires an argument ***\n"
+			exit 1
+			;;
+	esac
+done
+
+# Check for required arguments
+if [ ! $DB ]; then
+	viewHelp
+	echo "\n  *** Please specify a database ***\n"
+	exit 1
+fi
+
+# Combine database and table name
+BACKUP="$DB"$(echo "$TABLE" | sed -E 's/.+/.&/g')".sql"
+
+# Sync database to / from server
+if [ "$FROM_SERVER" ]; then
+	# Notify
+	echo "\nSyncing $BACKUP from server\n"
+	
+	# Create backup on server
+	ssh peet@server "mysqldump --single-transaction --flush-privileges $NO_DATA -u backup -pbackup_pw $DB $TABLE -r $BACKUP"
+	
+	# Reset AUTO_INCREMENT value if only backing up schema
+	if [ "$NO_DATA" ]; then	
+		ssh peet@server "sed -i -E 's/AUTO_INCREMENT=[0-9]+//g' $BACKUP"
+	fi
+	
+	# Copy backup to desktop
+	rsync -azPhq peet@server:~/"$BACKUP" "/home/peet/$BACKUP"
+	
+	# Restore backup
+	mysql -u root -p $DB < "/home/peet/$BACKUP"
+
+	# Remove backups
+	ssh peet@server "rm $BACKUP"
+	rm "/home/peet/$BACKUP"
+else
+	# Notify
+	echo "\nSyncing $BACKUP to server\n"
+	
+	# Create backup
+	mysqldump --single-transaction --flush-privileges $NO_DATA -u backup -pbackup_pw $DB $TABLE -r "/home/peet/$BACKUP"
+
+	# Reset AUTO_INCREMENT value if only backing up schema
+	if [ "$NO_DATA" ]; then	
+		sed -i -E 's/AUTO_INCREMENT=[0-9]+//g' "/home/peet/$BACKUP"
+	fi
+	
+	# Copy backup to desktop
+	rsync -azPhq "/home/peet/$BACKUP" peet@server:~/"$BACKUP"
+
+	# Restore backup
+	echo -n "Enter password: "
+	read PW
+	ssh peet@server "mysql -u root -p$PW $DB < $BACKUP"
+
+	# Remove backups
+	ssh peet@server "rm $BACKUP"
+	rm "/home/peet/$BACKUP"
+fi
