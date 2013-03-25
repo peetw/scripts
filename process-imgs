@@ -6,34 +6,34 @@ cat << EOF
 # =============================================================================
 # PROCESS HYDRALAB TREE PHOTOS
 #
-# 	Uses GIMP's command line interface to remove non-tree pixels.
-#	See GIMP > 'Help' > 'Procedure browser' for more information on the
-#	commands used here.
+#    Uses GIMP's command line interface to remove non-tree pixels.
+#    See GIMP > 'Help' > 'Procedure browser' for more information on the
+#    commands used here.
 #
-#	It then optionally calculates the projected area for each of the
-#	processed tree images and outputs the results to a file.
-#	
-#	Leaf areas can also be determined from separate leaf scans.
+#    It then optionally calculates the projected area for each of the
+#    processed tree images and outputs the results to a file.
 #
-#	Requirements:
-#		* GIMP >=2.6
-#		* imageinfo
-#		* imagemagick
+#    Leaf areas can also be determined from separate leaf scans.
 #
-#	Usage:
-#		process-imgs [OPTIONS]
-#		
-#	Options:
-#		-r	Remove background colours / objects with GIMP
-#		-c	Calculate projected area (requires processed images)
-#		-l	Calculate leaf area
-#		-A	Process Alnus specimens
-#		-P	Process Populus specimens
-#		-S	Process Salix specimens
-#		-h	View this help text
+#    Requirements:
+#        * GIMP >=2.6
+#        * imageinfo
+#        * imagemagick
 #
-#	Notes:
-#		If no species argument present then all specimens processed
+#    Usage:
+#        process-imgs [OPTIONS]
+#
+#    Options:
+#        -r    Remove background colours / objects with GIMP
+#        -c    Calculate projected area (requires processed images)
+#        -l    Calculate leaf area (requires leaf scan images)
+#        -A    Process Alnus specimens
+#        -P    Process Populus specimens
+#        -S    Process Salix specimens
+#        -h    View this help text
+#
+#    Notes:
+#        If no species argument present then all specimens processed
 #
 # =============================================================================
 
@@ -347,7 +347,7 @@ leafArea() {
 	local imageArea=$(echo "$width_mm $height_mm" | awk '{printf("%.0f", $1 * $2)}')
 
 	# Calculate leaf area - ignore any colours > rgb(250,250,250)
-	local tmpFile="${1%.jpg}_mod.txt"
+	local tmpFile="${1%.jpg}.txt"
 	$(convert "$1" -format %c histogram:info: | sort -nr > "$tmpFile")
 	$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' "$tmpFile")
 	local leafPixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' "$tmpFile")
@@ -358,7 +358,7 @@ leafArea() {
 
 	# Output results to file
 	local format="%-20s %12i %15i %15i %6.1f\n"
-	printf "$format" $(basename "$1") "$width_mm" "$height_mm" "$leafArea" "$leafPcnt" >> "$LEAF_FILE"
+	printf "$format" $(basename "${1%_mod.jpg}.jpg") "$width_mm" "$height_mm" "$leafArea" "$leafPcnt" >> "$LEAF_FILE"
 
 	# Remove tmp file
 	rm "$tmpFile"
@@ -382,10 +382,16 @@ process() {
 	fi
 	
 	# Calculate projected area
-	if [ $CALC_AREA ]; then
+	if [ $CALC_AREA ] && [ -e "${1%.jpg}_mod.jpg" ]; then
 		echo -n "    Calculating Ap... "
 		calcArea $1
 		echo "done"
+	elif [ $CALC_AREA ]; then
+		echo "\n    *** Error: Using original tree photo ***\n"
+		echo "    Please remove background colours by running"
+		echo "    this script once with the following options:\n"
+		echo "      ./process-imgs -r\n"
+		exit 1
 	fi
 	
 	# Notify
@@ -2853,14 +2859,14 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 fi
 
 
-if [ $LEAF_AREA ]; then
+if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# LEAF AREA"
 	echo "# --------------------------------------\n"
 	
 	# Find all leaf photos
-	files=$(find $DIR/ -type f -name '*_leaf_*.jpg' | sort)
+	files=$(find $DIR/ -type f -name '*_leaf_*[0-9].jpg' | sort)
 	
 	# Loop through each photo
 	species="A"
@@ -2868,14 +2874,36 @@ if [ $LEAF_AREA ]; then
 		# Notify
 		echo "  Processing: $(basename $file)"
 		
-		# Format output file
-		tmp=$(basename "$file" | sed -E 's/^([APS]).*/\1/')
-		if [ "$species" != "$tmp" ]; then
-			echo "" >> "$LEAF_FILE"
-			species="$tmp"
+		# Remove background colour
+		if [ $RUN_GIMP ]; then
+			echo -n "    Running GIMP... "
+			removeColour '#eeeeee' 80	# Very light grey
+			removeColour '#eeeeee' 80	# Very light grey
+			runGimp "$file"
+			echo "done"
 		fi
 		
 		# Calculate leaf area
-		leafArea "$file"
+		if [ $LEAF_AREA ]; then
+			# Format leaf area output file
+			tmp=$(basename "$file" | sed -E 's/^([APS]).*/\1/')
+			if [ "$species" != "$tmp" ]; then
+				echo "" >> "$LEAF_FILE"
+				species="$tmp"
+			fi
+		
+			# Check that processed image exists
+			if [ -e "${file%.jpg}_mod.jpg" ]; then
+				echo -n "    Calculating leaf area... "
+				leafArea "${file%.jpg}_mod.jpg"
+				echo "done"
+			else
+				echo "\n    *** Error: Using original leaf scan ***\n"
+				echo "    These are very inaccurate, please remove background colour"
+				echo "    by running this script once with the following options:\n"
+				echo "      ./process-imgs -rl\n"
+				exit 1
+			fi
+		fi
 	done
 fi
