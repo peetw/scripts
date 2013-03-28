@@ -1,37 +1,95 @@
 #!/bin/sh
 
-# -----------------------------------------------------------------------------------------
-# SHELL SCRIPT
-# -----------------------------------------------------------------------------------------
+viewHelp () {
+cat << EOF
+
+# =============================================================================
+# PROCESS FRAMES FROM HYDRALAB TREE TOWING VIDEOS
+#
+#   Uses a combination of GMIC and GIMP's command line interfaces to isolate
+#   only the tree branches from the images by removing noise and artifacts.
+#   See GMIC website and GIMP > 'Help' > 'Procedure browser' for more
+#   information on the commands used here.
+#
+#   Requirements:
+#       * GIMP >=2.6
+#       * gmic
+#       * gmic_gimp
+#
+#   Usage:
+#       process-vids -i 'input_file' [OPTIONS]
+#
+#   Options:
+#       -i    Input image (required)
+#       -s    Bilateral filter spatial s.d. (default: 10)
+#       -r    Bilateral filter intensity s.d. (default: 10)
+#       -m    Frequency splitting smoothness (default: 5)
+#       -t    Threshold for rgb to bw binary conversion (default: 2)
+#       -z    Size of elements used in erode and dilate (default: 3)
+#       -o    Output image
+#       -h    View this help text
+#
+#   Notes:
+#       If no output filename is supplied then the output filename
+#       will be that of the input file, but with '_processed' appended.
+#
+# =============================================================================
+
+EOF
+}
+
+# Default parameters
+SD_S=10			# Bilateral filter spatial s.d.
+SD_R=10			# Bilateral filter intensity s.d.
+SMOOTHNESS=5	# Frequency splitting smoothness
+THRESHOLD=2		# Threshold for rgb to bw binary conversion
+SIZE=3			# Size of elements used in erode and dilate
+
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts ":i:o:" opt; do
+while getopts ":i:s:r:m:t:z:o:" opt; do
 	case $opt in
 		i)
 			INPUT=$OPTARG
+			;;
+		s)
+			SD_S=$OPTARG
+			;;
+		r)
+			SD_R=$OPTARG
+			;;
+		m)
+			SMOOTHNESS=$OPTARG
+			;;
+		t)
+			THRESHOLD=$OPTARG
+			;;
+		z)
+			SIZE=$OPTARG
 			;;
 		o)
 			OUTPUT=$OPTARG
 			;;
 		h)
-			#viewHelp
+			viewHelp
 			exit 1
 			;;
 		\?)
-			#viewHelp
+			viewHelp
 			echo "\n  *** Invalid option: -$OPTARG ***\n"
 			exit 1
 			;;
 		:)
-			#viewHelp
+			viewHelp
 			echo "\n  *** Option -$OPTARG requires an argument ***\n"
 			exit 1
 			;;
 	esac
 done
 
+# Check that an input file has been given and that it exists
 if [ ! "$INPUT" ]; then
-	#viewHelp
+	viewHelp
 	echo "\n  *** Script requires an input file ***\n"
 	exit 1
 elif [ ! -f "$INPUT" ]; then
@@ -39,24 +97,27 @@ elif [ ! -f "$INPUT" ]; then
 	exit 1	
 fi
 
+# Generate output filename if not explicitly given
 if [ ! "$OUTPUT" ]; then
-	OUTPUT="${INPUT%.png}_processed.png"
+	EXT="${INPUT##*.}"
+	OUTPUT="${INPUT%.$EXT}_processed.$EXT"
+	echo "\n  ***\n  No output_file given, using default:"
+	echo "\n    $OUTPUT\n  ***\n"
 fi
+
 
 # Crop image to remove border
 
 
 # Reduce noise using bilateral smoothing
-SD_S=10
-SD_R=10
 gmic $INPUT -bilateral $SD_S,$SD_R -output $OUTPUT
 
+
 # Split frequencies to obtain high frequency 'contours'
-SMOOTHNESS=5
 gmic $OUTPUT -gimp_split_freq $SMOOTHNESS -output[1] $OUTPUT
 
+
 # Find edges using Sobel algorithm from GIMP and convert to binary image
-THRESHOLD=2		# A higher threshold results in less black
 GIMP_CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$OUTPUT\" \"$OUTPUT\")))"	# Load image
 GIMP_CMD="$GIMP_CMD (drawable (car (gimp-image-get-active-layer image))) )"						# Get drawable object
 GIMP_CMD="$GIMP_CMD (plug-in-sobel RUN-NONINTERACTIVE image drawable TRUE TRUE TRUE)"			# Run Sobel algorithm
@@ -65,6 +126,7 @@ GIMP_CMD="$GIMP_CMD (gimp-file-save RUN-NONINTERACTIVE image drawable \"$OUTPUT\
 GIMP_CMD="$GIMP_CMD (gimp-image-delete image) )"												# Clean up
 $(gimp -i -b "$GIMP_CMD" -b "(gimp-quit TRUE)" 2>/dev/null)										# Run GIMP script
 
+
 # Convert image to binary by replacing all colour with either black or white
 #THRESHOLD=3
 #SMOOTHNESS=0
@@ -72,9 +134,10 @@ $(gimp -i -b "$GIMP_CMD" -b "(gimp-quit TRUE)" 2>/dev/null)										# Run GIMP 
 #WHITE="255,255,255"
 #gmic $OUTPUT -replace_color $THRESHOLD,$SMOOTHNESS,$BLACK,$WHITE -output $OUTPUT
 
+
 # Fill in any holes in the enclosed area using erode
-SIZE=3
 gmic $OUTPUT -erode $SIZE -output $OUTPUT
+
 
 # Remove excess edge width (introduced by previous 'erode' command) using dilate
 gmic $OUTPUT -dilate $SIZE -output $OUTPUT
