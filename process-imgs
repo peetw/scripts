@@ -290,8 +290,7 @@ calcArea() {
 		
 		# Output results to file
 		local format=" %-15s %9i %10i %7.2f %11.4f %11s %9.4f\n"
-		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "N/a" "$treeArea" >> "$AP_FILE"
-		
+		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "NaN" "$treeArea" >> "$AP_FILE"
 	elif [ $numBalls -eq 2 ]; then
 		# Ball 1
 		# Get sinlge pixel dimensions
@@ -590,8 +589,8 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	# Insert empty line into projected area output file for missing A3_2-east.jpg photo
 	if [ $CALC_AREA ]; then
 		echo "  Processing: A3_2-east.jpg"
-		format=" %-15s %9s %10s %7s %11s %11s %9s\n"
-		printf "$format" "A3_2-east.jpg" "N/a" "N/a" "N/a" "N/a" "N/a" "N/a" >> "$AP_FILE"
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		printf "$format" "A3_2-east.jpg" "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		echo "    Calculating Ap... done\n"
 	fi
 
@@ -941,6 +940,26 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	removeRegion 288 2157 50
 	removeColour '#ffffff' 70	# White
 	process "$DIR/P2/P2_5-top.jpg"
+	
+	
+	# P2B1 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="P2B1_1-north.jpg P2B1_2-east.jpg P2B1_3-south.jpg P2B1_4-west.jpg P2B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
+	# P2B2 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="P2B2_1-north.jpg P2B2_2-east.jpg P2B2_3-south.jpg P2B2_4-west.jpg P2B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
 
 
 	# P3
@@ -1121,6 +1140,26 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	removeRegion 2727 606 10
 	removeColour '#ffffff' 70	# White
 	process "$DIR/P4/P4_5-top.jpg"
+	
+	
+	# P4B1 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="P4B1_1-north.jpg P4B1_2-east.jpg P4B1_3-south.jpg P4B1_4-west.jpg P4B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
+	# P4B2 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="P4B2_1-north.jpg P4B2_2-east.jpg P4B2_3-south.jpg P4B2_4-west.jpg P4B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
 fi
 
 # ==============================================================================
@@ -2040,6 +2079,27 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	removeColour '#d0d0cf' 70	# Grey
 	process "$DIR/S5/S5_5-top.jpg"
 
+
+	# S5B1 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S5B1_1-north.jpg S5B1_2-east.jpg S5B1_3-south.jpg S5B1_4-west.jpg S5B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
+	# S5B2 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S5B2_1-north.jpg S5B2_2-east.jpg S5B2_3-south.jpg S5B2_4-west.jpg S5B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+
+
 	# S6
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
@@ -2143,6 +2203,26 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	process "$DIR/S6/S6_5-top.jpg"
 
 
+	# S6B1 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S6B1_1-north.jpg S6B1_2-east.jpg S6B1_3-south.jpg S6B1_4-west.jpg S6B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
+	# S6B2 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S6B2_1-north.jpg S6B2_2-east.jpg S6B2_3-south.jpg S6B2_4-west.jpg S6B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+
 	# S7
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
@@ -2235,6 +2315,36 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	process "$DIR/S7/S7_5-top.jpg"
 
 
+	# S7B1 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S7B1_1-north.jpg S7B1_2-east.jpg S7B1_3-south.jpg S7B1_4-west.jpg S7B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
+	# S7B2 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S7B2_1-north.jpg S7B2_2-east.jpg S7B2_3-south.jpg S7B2_4-west.jpg S7B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+
+	# S7B3 - No photos
+	if [ $CALC_AREA ]; then
+		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
+		files="S7B3_1-north.jpg S7B3_2-east.jpg S7B3_3-south.jpg S7B3_4-west.jpg S7B3_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	
+	
 	# S8
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
@@ -2858,6 +2968,35 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	process "$DIR/S12/S12_5-top.jpg"
 fi
 
+# Format projected area output file
+if [ $CALC_AREA ]; then
+	tmp=$DIR/"tmp.dat"
+
+	echo "#" > "$tmp"
+	echo "#SPECIMEN,NORTH,EAST,SOUTH,WEST,TOP" >> "$tmp"
+
+	awk '{ \
+		if(match($1, /north/)) { \
+			str = $7 ","; \
+		} else if(match($1, /east/)) { \
+			str = str $7 ","; \
+		} else if(match($1, /south/)) { \
+			str = str $7 ","; \
+		} else if(match($1, /west/)) { \
+			str = str $7 ","; \
+		} else if(match($1, /top/)) { \
+			split($1, name, "_"); \
+			print name[1] "," str $7; \
+			str = ""; \
+		} else if(NF==0) { \
+			print \
+		} \
+	}' "$AP_FILE" >> "$tmp"
+	
+	mv "$AP_FILE" "${AP_FILE%.*}_stats.dat"
+	mv "$tmp" "${AP_FILE%.*}.csv"
+fi
+
 
 if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 	# Notify
@@ -2906,4 +3045,59 @@ if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 			fi
 		fi
 	done
+fi
+
+# Format leaf area output file
+if [ $LEAF_AREA ]; then
+	tmp=$DIR/"tmp.dat"
+
+	echo "#" > "$tmp"
+	echo "#SPECIMEN,TOTAL,LAI" >> "$tmp"
+
+	awk '{ \
+		if (NR == 3) { \
+			SP_OLD = substr($1, 1, 2); \
+			SP_NEW = SP_OLD; \
+		} else if (NR > 3) { \
+			SP_NEW = substr($1, 1, 2); \
+		} \
+		if (SP_NEW == SP_OLD) { \
+			total = total + $4 / (1000*1000); \
+		} else { \
+			print SP_OLD","total; \
+			SP_OLD = SP_NEW; \
+			total = $4 / (1000*1000); \
+		} \
+	} END { \
+		print SP_OLD","total; \
+	}' "$LEAF_FILE" >> "$tmp"
+
+	sed -i -e 's/0$//g' \
+		-e 's/P2.*/P1\n&/' \
+		-e 's/P3.*/P2B1\nP2B2\n&/' \
+		-e 's/P4.*/&\nP4B1\nP4B2/' \
+		-e 's/S4.*/S1\nS2\nS3\n&/' \
+		-e 's/S4.*/&\nS5\nS5B1\nS5B2\nS6\nS6B1\nS6B2/' \
+		-e 's/S7.*/&\nS7B1\nS7B2\nS7B3\nS8\nS9\nS10\nS11\nS12/' "$tmp"
+	sed -i -E 's/[PSB][0-9]+$/&,NaN/g' "$tmp"
+
+	paste -d',' "${AP_FILE%.*}.csv" "$tmp" > "${tmp%.*}.csv"
+
+
+	echo "#" > "$tmp"
+	echo "#SPECIMEN,TOTAL,LAI" >> "$tmp"
+
+	awk -F, 'NR > 2 { \
+		if ($8 == "NaN") { \
+			print $7","$8",NaN"; \
+		} else if ($1 == "") { \
+			print ""; \
+		} else { \
+			print $7","$8","($8/$6); \
+		} \
+	}' "${tmp%.*}.csv" >> "$tmp"
+
+	mv "$LEAF_FILE" "${LEAF_FILE%.*}_stats.dat"
+	mv "$tmp" "${LEAF_FILE%.*}.csv"
+	rm "${tmp%.*}.csv"
 fi
