@@ -2968,7 +2968,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 	process "$DIR/S12/S12_5-top.jpg"
 fi
 
-# Format projected area output file
+# Format projected area output file and calculate stiff Cd values
 if [ $CALC_AREA ]; then
 	tmp=$DIR/"tmp.dat"
 
@@ -2995,7 +2995,36 @@ if [ $CALC_AREA ]; then
 	
 	mv "$AP_FILE" "${AP_FILE%.*}_stats.dat"
 	mv "$tmp" "${AP_FILE%.*}.csv"
+	
+	
+	
+	FV_DATA="/home/peet/Documents/Data/Hydralab/Analysis/data/F-vs-U.csv"
+	AP_DATA="${AP_FILE%.*}.csv"
+	CD_DATA="Cd_stiff.csv"
+
+	echo "#\n#SPECIMEN,CD" > $CD_DATA
+
+	# Loop through all foliated F-vs-U data to calculate stiff Cd values
+	for i in $(seq 1 5 156); do
+
+		# Get specimen name and initial CdAp value
+		SPECIMEN=$(awk -F, 'NR == 1 {print $'$i'}' $FV_DATA)
+		IP1=$(expr $i + 1)
+		CDAP=$(awk -F, 'NR == 4 {print 2*$'$IP1' / (1000*$'$i'^2)}' $FV_DATA)
+
+		# Calculate stiff Cd using Ap in still air (P1 photo is defol., but has no defol. F data)
+		awk -F, '{ \
+			if ($1 == "'$SPECIMEN'" && ($1 == "P1" || $2 == "NaN")) { \
+				print "'$SPECIMEN',NaN"; \
+			} else if ($1 == "'$SPECIMEN'") { \
+				print "'$SPECIMEN',"'$CDAP' / $2;
+			}
+		}' $AP_DATA >> $CD_DATA
+	done
+
+	sed -i -E 's/(P1|S1),.*/\n&/g' $CD_DATA
 fi
+
 
 
 if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
