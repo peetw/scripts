@@ -26,6 +26,7 @@ cat << EOF
 #    Options:
 #        -r    Remove background colours / objects with GIMP
 #        -c    Calculate projected area (requires processed images)
+#        -w    Determine tree width (requires processed images)
 #        -l    Calculate leaf area (requires leaf scan images)
 #        -A    Process Alnus specimens
 #        -P    Process Populus specimens
@@ -44,6 +45,8 @@ EOF
 DIR="/home/peet/Documents/Data/Hydralab/Photos"
 AP_FILE="$DIR/Projected_area.dat"
 LEAF_FILE="$DIR/Leaf_area.dat"
+WIDTH_FILE="$DIR/Widths.dat"
+PH_DATA="/home/peet/Documents/Data/Hydralab/Physical_properties.csv"
 
 # List of general arguments for GIMP commands
 SELECT_TYPE="CHANNEL-OP-REPLACE"
@@ -61,13 +64,16 @@ INCH_MM=25.4	# Inch to mm conversion
 
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts ":rclAPSh" opt; do
+while getopts ":rcwlAPSh" opt; do
 	case $opt in
 		r)
 			RUN_GIMP=1
 			;;
 		c)
 			CALC_AREA=1
+			;;
+		w)
+			CALC_WIDTH=1
 			;;
 		l)
 			LEAF_AREA=1
@@ -99,9 +105,9 @@ while getopts ":rclAPSh" opt; do
 done
 
 # Check that 
-if [ ! $RUN_GIMP ] && [ ! $CALC_AREA ] && [ ! $LEAF_AREA ]; then
+if [ ! $RUN_GIMP ] && [ ! $CALC_AREA ] && [ ! $CALC_WIDTH ] && [ ! $LEAF_AREA ]; then
 	viewHelp
-	echo "\n  *** Please specify at least one action [-r|c|l] ***\n"
+	echo "\n  *** Please specify at least one action [-r|c|w|l] ***\n"
 	exit 1
 fi
 
@@ -116,6 +122,12 @@ fi
 if [ $CALC_AREA ]; then
 	echo " SPECIMEN          IMG_PIX   TREE_PIX       %   AP_1 (M2)   AP_2 (M2)   AP (M2)" > $AP_FILE
 	echo "================================================================================" >> $AP_FILE
+fi
+
+# Create output file for processed areas (will overwrite any existing file)
+if [ $CALC_WIDTH ]; then
+	echo " SPECIMEN          HEIGHT   WIDTH_H   WIDTH_B1   WIDTH_B2" > $WIDTH_FILE
+	echo "==========================================================" >> $WIDTH_FILE
 fi
 
 # Create output file for leaf areas (will overwrite any existing file)
@@ -331,6 +343,61 @@ calcArea() {
 
 
 # ==============================================================================
+# DETERMINE TREE WIDTH USING TREE HEIGHT AND REFERENCE BALL DIAMETER
+#
+#	$1 - Input file
+# ==============================================================================
+calcWidth() {
+	# Autocrop processed image to remove border
+	local modImg="${1%.*}_mod.jpg"
+	OPERATIONS="(plug-in-autocrop RUN-NONINTERACTIVE image drawable)"
+	runGimp "$modImg"
+	
+	# Get new dimensions of cropped image
+	local cropImg="${modImg%.*}_mod.jpg"
+	local width=$(imageinfo --width "$cropImg")
+	local height=$(imageinfo --height "$cropImg")
+	rm "$cropImg"
+	
+	# Use tree height to determine pixel size and tree width
+	local specimen=$(basename $1 | sed 's/_.*//')
+	local treeHeight=$(awk -F, '$1 == "'$specimen'" {print $2}' $PH_DATA)
+	local pixelLen=$(echo "scale=10; $treeHeight / $height" | bc)
+	local treeWidth=$(echo "scale=10; $pixelLen * $width" | bc)
+	
+	# Determine how many balls in original image
+	local ballImg="${1%.jpg}_ball.jpg"
+	local numBalls=$(ls -1 "${ballImg%.jpg}"* | wc -l)
+
+	if [ $numBalls -eq 1 ]; then
+		# Get tree width using reference ball diameter
+		local ballWidth=$(imageinfo --width "$ballImg")
+		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $ballWidth" | bc)
+		local treeWidthBall=$(echo "scale=5; $pixelWidth * $width / 1000" | bc)
+		
+		# Output results to file
+		local format=" %-15s %8.2f %9.3f %10.3f %10s\n"
+		printf "$format" $(basename "$1") "$treeHeight" "$treeWidth" "$treeWidthBall" "NaN" >> $WIDTH_FILE
+	elif [ $numBalls -eq 2 ]; then
+		# Ball 1
+		# Get tree width using reference ball diameter
+		local ballWidth=$(imageinfo --width "${ballImg%.jpg}-1.jpg")
+		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $ballWidth" | bc)
+		local treeWidthBallA=$(echo "scale=5; $pixelWidth * $width / 1000" | bc)
+		
+		# Ball 2
+		# Get tree width using reference ball diameter
+		ballWidth=$(imageinfo --width "${ballImg%.jpg}-2.jpg")
+		pixelWidth=$(echo "scale=4; $BALL_DIAM / $ballWidth" | bc)
+		local treeWidthBallB=$(echo "scale=5; $pixelWidth * $width / 1000" | bc)
+
+		# Output results to file
+		local format=" %-15s %8.2f %9.3f %10.3f %10.3f\n"
+		printf "$format" $(basename "$1") "$treeHeight" "$treeWidth" "$treeWidthBallA" "$treeWidthBallB" >> $WIDTH_FILE
+	fi
+}
+
+# ==============================================================================
 # CALCULATE LEAF AREA USING SCANNER DPI
 #
 #	$1 - Input file
@@ -393,6 +460,13 @@ process() {
 		exit 1
 	fi
 	
+	# Determine tree width
+	if [ $CALC_WIDTH ]; then
+		echo -n "    Calculating width... "
+		calcWidth $1
+		echo "done"
+	fi
+	
 	# Notify
 	echo ""
 }
@@ -401,7 +475,7 @@ process() {
 # ==============================================================================
 # ALNUS
 # ==============================================================================
-if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
+if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# ALNUS"
@@ -594,6 +668,14 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 		echo "    Calculating Ap... done\n"
 	fi
 
+	# Insert empty line into tree width output file for missing A3_2-east.jpg photo
+	if [ $CALC_WIDTH ]; then
+		echo "  Processing: A3_2-east.jpg"
+		format=" %-15s %8s %9s %10s %10s\n"
+		printf "$format" "A3_2-east.jpg" "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		echo "    Calculating width... done\n"
+	fi
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A3/A3_3-south.jpg"
@@ -704,15 +786,20 @@ fi
 # ==============================================================================
 # POPULUS
 # ==============================================================================
-if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
+if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# POPULUS"
 	echo "# --------------------------------------\n"
 
 	# Add delimiter in projected area file
-	if [ $ALNUS ]; then
+	if [ $CALC_AREA ] && [ $ALNUS ]; then
 		echo "" >> $AP_FILE
+	fi
+	
+	# Add delimiter in tree width file
+	if [ $CALC_WIDTH ] && [ $ALNUS ]; then
+		echo "" >> $WIDTH_FILE
 	fi
 	
 	# P1
@@ -950,7 +1037,13 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="P2B1_1-north.jpg P2B1_2-east.jpg P2B1_3-south.jpg P2B1_4-west.jpg P2B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 	
 	# P2B2 - No photos
 	if [ $CALC_AREA ]; then
@@ -960,7 +1053,13 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="P2B2_1-north.jpg P2B2_2-east.jpg P2B2_3-south.jpg P2B2_4-west.jpg P2B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 
 	# P3
 	removeColour '#6c8893' 40 B	# Light blue
@@ -1150,7 +1249,13 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="P4B1_1-north.jpg P4B1_2-east.jpg P4B1_3-south.jpg P4B1_4-west.jpg P4B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 	
 	# P4B2 - No photos
 	if [ $CALC_AREA ]; then
@@ -1160,20 +1265,32 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="P4B2_1-north.jpg P4B2_2-east.jpg P4B2_3-south.jpg P4B2_4-west.jpg P4B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 fi
 
 # ==============================================================================
 # SALIX
 # ==============================================================================
-if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
+if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# SALIX"
 	echo "# --------------------------------------\n"
 	
 	# Add delimiter in projected area file
-	if [ $ALNUS ] || [ $POPULUS ]; then
+	if [ $CALC_AREA ] && ([ $ALNUS ] || [ $POPULUS ]); then
 		echo "" >> $AP_FILE
+	fi
+
+	# Add delimiter in tree width file
+	if [ $CALC_WIDTH ] && ([ $ALNUS ] || [ $POPULUS ]); then
+		echo "" >> $WIDTH_FILE
 	fi
 	
 	# S1
@@ -2088,7 +2205,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S5B1_1-north.jpg S5B1_2-east.jpg S5B1_3-south.jpg S5B1_4-west.jpg S5B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi	
 	
 	# S5B2 - No photos
 	if [ $CALC_AREA ]; then
@@ -2098,7 +2221,14 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S5B2_1-north.jpg S5B2_2-east.jpg S5B2_3-south.jpg S5B2_4-west.jpg S5B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
+	
 
 	# S6
 	removeColour '#6c8893' 40 B	# Light blue
@@ -2211,7 +2341,14 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S6B1_1-north.jpg S6B1_2-east.jpg S6B1_3-south.jpg S6B1_4-west.jpg S6B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
+
 	
 	# S6B2 - No photos
 	if [ $CALC_AREA ]; then
@@ -2219,6 +2356,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 		files="S6B2_1-north.jpg S6B2_2-east.jpg S6B2_3-south.jpg S6B2_4-west.jpg S6B2_5-top.jpg"
 		for file in $files; do
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
+		done
+	fi
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S6B2_1-north.jpg S6B2_2-east.jpg S6B2_3-south.jpg S6B2_4-west.jpg S6B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
 	
@@ -2323,6 +2467,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S7B1_1-north.jpg S7B1_2-east.jpg S7B1_3-south.jpg S7B1_4-west.jpg S7B1_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 	
 	
 	# S7B2 - No photos
@@ -2333,7 +2484,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S7B2_1-north.jpg S7B2_2-east.jpg S7B2_3-south.jpg S7B2_4-west.jpg S7B2_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi	
 
 	# S7B3 - No photos
 	if [ $CALC_AREA ]; then
@@ -2343,7 +2500,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" "NaN" "NaN" >> "$AP_FILE"
 		done
 	fi
-	
+	if [ $CALC_WIDTH ]; then
+		format=" %-16s %7s %9s %10s %10s\n"
+		files="S7B3_1-north.jpg S7B3_2-east.jpg S7B3_3-south.jpg S7B3_4-west.jpg S7B3_5-top.jpg"
+		for file in $files; do
+			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
+		done
+	fi
 	
 	# S8
 	removeColour '#899b9f' 40 B	# Light blue
@@ -3023,6 +3186,37 @@ if [ $CALC_AREA ]; then
 	done
 
 	sed -i -E 's/(P1|S1),.*/\n&/g' $CD_DATA
+fi
+
+
+
+# Format tree width output file
+if [ $CALC_WIDTH ]; then
+	tmp=$DIR/"tmp.dat"
+
+	echo "#,,NORTH,,,EAST,,,SOUTH,,,WEST" > "$tmp"
+	echo "#SPECIMEN,W_H,W_B1,W_B2,W_H,W_B1,W_B2,W_H,W_B1,W_B2,W_H,W_B1,W_B2" >> "$tmp"
+
+	awk '{ \
+		if(match($1, /north/)) { \
+			str = $3 "," $4 "," $5; \
+		} else if(match($1, /east/)) { \
+			str = str "," $3 "," $4 "," $5; \
+		} else if(match($1, /south/)) { \
+			str = str "," $3 "," $4 "," $5; \
+		} else if(match($1, /west/)) { \
+			str = str "," $3 "," $4 "," $5; \
+		} else if(match($1, /top/)) { \
+			split($1, name, "_"); \
+			print name[1] "," str; \
+			str = ""; \
+		} else if(NF==0) { \
+			print \
+		} \
+	}' "$WIDTH_FILE" >> "$tmp"
+	
+	mv "$WIDTH_FILE" "${WIDTH_FILE%.*}_stats.dat"
+	mv "$tmp" "${WIDTH_FILE%.*}.csv"
 fi
 
 
