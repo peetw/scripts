@@ -4,6 +4,7 @@
 .depend
 .default_includes
 .git/
-bin/*
 *.o
 *.mod
+bin/*
+tmp/*

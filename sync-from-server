@@ -30,14 +30,17 @@ else
 	exit
 fi
 
+
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS ON SERVER
 # -----------------------------------------------------------------------------------------
+opts="-auvPh --stats --delete --exclude-from=/home/$source/scripts/rsync.excl"
+
 notify "SYNCING DOCUMENTS ON SERVER"
-ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude=.git/ /home/'$source"/Documents/ /home/$target/Documents" | grep -v ".*/$"
+ssh root@peet-server.no-ip.org "rsync $opts /home/$source/Documents/ /home/$target/Documents" | grep -v ".*/$"
 
 notify "SYNCING WORKSPACE ON SERVER"
-ssh root@peet-server.no-ip.org 'rsync -auvPh --stats --delete --filter="protect ~*" --exclude-from=/home/'$source"/scripts/workspace.excl /home/$source/workspace/ /home/$target/workspace" | grep -v ".*/$"
+ssh root@peet-server.no-ip.org "rsync $opts /home/$source/workspace/ /home/$target/workspace" | grep -v ".*/$"
 
 notify "SETTING FILE OWNERSHIPS ON SERVER"
 ssh root@peet-server.no-ip.org "chown $target:$target -R /home/$target/"
@@ -52,8 +55,10 @@ else
 	test_run=""
 fi
 
+opts="-auvPh $test_run --stats --delete --exclude-from=/home/peet/scripts/rsync.excl"
+
 notify "RETRIEVING DOCUMENTS FROM SERVER"
-rsync $test_run -auvPhz --stats --delete --filter="protect ~*" --exclude=.git/ $target@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
+rsync $opts $target@peet-server.no-ip.org:~/Documents/ /home/peet/Documents | grep -v ".*/$"
 
 notify "RETRIEVING WORKSPACE FROM SERVER"
-rsync $test_run -auvPhz --stats --delete --filter="protect ~*" --exclude-from=/home/peet/scripts/workspace.excl $target@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"
+rsync $opts $target@peet-server.no-ip.org:~/workspace/ /home/peet/workspace | grep -v ".*/$"

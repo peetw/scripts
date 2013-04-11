@@ -42,21 +42,21 @@ if [ "$ans" != "s" ]; then
 	# -----------------------------------------------------------------------------------------
 	# GENERATE RSYNC OPTION STRING
 	# -----------------------------------------------------------------------------------------
-	opt="-auvPhz"
+	opts="-auvPhz"
 	if [ "$ans" = "n" ]; then
-		opt="${opt}n"
+		opts="${opts}n"
 	fi
-	opt="$opt --stats --delete"		# --filter="protect ~*"
+	opts="$opts --stats --delete --exclude-from=/home/peet/scripts/rsync.excl"		# --filter="protect ~*"
 
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR DOCUMENTS AND WORKSPACE TO DROPBOX
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
-	rsync $opt --exclude=.git/ /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
-	
+	rsync $opts /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
+
 	notify "SYNCING WORKSPACE TO DROPBOX"
-	rsync $opt --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
+	rsync $opts /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
 
 
 	# -----------------------------------------------------------------------------------------
@@ -64,16 +64,16 @@ if [ "$ans" != "s" ]; then
 	# -----------------------------------------------------------------------------------------
 	if [ -d /media/peet/USB_WD160GB ]; then
 		notify "SYNCING DESKTOP TO USB"
-		rsync $opt /home/peet/Desktop/ /media/peet/USB_WD160GB/home/"$user"/Desktop | grep -v ".*/$"
-		
+		rsync $opts /home/peet/Desktop/ /media/peet/USB_WD160GB/home/"$user"/Desktop | grep -v ".*/$"
+
 		notify "SYNCING DOCUMENTS TO USB"
-		rsync $opt --exclude=.git/ /home/peet/Documents/ /media/peet/USB_WD160GB/home/"$user"/Documents | grep -v ".*/$"
-		
+		rsync $opts /home/peet/Documents/ /media/peet/USB_WD160GB/home/"$user"/Documents | grep -v ".*/$"
+
 		notify "SYNCING SCRIPTS TO USB"
-		rsync $opt --exclude=.git/ /home/peet/scripts/ /media/peet/USB_WD160GB/home/"$user"/scripts | grep -v ".*/$"
-		
+		rsync $opts /home/peet/scripts/ /media/peet/USB_WD160GB/home/"$user"/scripts | grep -v ".*/$"
+
 		notify "SYNCING WORKSPACE TO USB"
-		rsync $opt --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ /media/peet/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
+		rsync $opts /home/peet/workspace/ /media/peet/USB_WD160GB/home/"$user"/workspace | grep -v ".*/$"
 	else
 		notify "ERROR: USB_WD160GB NOT MOUNTED"
 	fi
@@ -83,38 +83,38 @@ if [ "$ans" != "s" ]; then
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING DESKTOP TO SERVER"
-	rsync $opt --exclude=.git/ /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
+	rsync $opts /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
 
 	notify "SYNCING DOCUMENTS TO SERVER"
-	rsync $opt --exclude=.git/ /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents | grep -v ".*/$"
+	rsync $opts /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents | grep -v ".*/$"
 
 	notify "SYNCING SCRIPTS TO SERVER"
-	rsync $opt --exclude=.git/ /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts | grep -v ".*/$"
+	rsync $opts /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts | grep -v ".*/$"
 
 	notify "SYNCING WORKSPACE TO SERVER"
-	rsync $opt --exclude-from=/home/peet/scripts/workspace.excl /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
+	rsync $opts /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
 fi
 
 if [ "$ans" = "s" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
 	# -----------------------------------------------------------------------------------------
 	# WAIT UNTIL DROPBOX FINISHED SYNCING THEN TURN OFF PC
 	# -----------------------------------------------------------------------------------------
-	opt="-h"
+	opts="-h"
 	if [ "$ans" = "r" ]; then
-		opt="-r"
+		opts="-r"
 	fi
 
 	status=$(dropbox status)
 	while test "$status" != "Idle"; do
 		if [ "$status" = "Dropbox isn't running!" ]; then
 			echo "\n\nERROR: Dropbox is not running\n\n"
-			sudo shutdown $opt now
+			sudo shutdown $opts now
 		elif [ "$status" = "Dropbox isn't responding!" ]; then
 			echo "\n\nERROR: Dropbox is not responding\n\n"
-			sudo shutdown $opt now
+			sudo shutdown $opts now
 		fi
 		status=$(dropbox status)
 	done
 
-	sudo shutdown $opt now
+	sudo shutdown $opts now
 fi
