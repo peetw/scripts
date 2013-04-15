@@ -350,11 +350,10 @@ calcArea() {
 calcWidth() {
 	# Autocrop processed image to remove border
 	local modImg="${1%.*}_mod.jpg"
-	OPERATIONS="(plug-in-autocrop RUN-NONINTERACTIVE image drawable)"
-	runGimp "$modImg"
+	local cropImg="${1%.*}_mod_trim.jpg"
+	$(convert "$modImg" -fuzz 5% -trim +repage "$cropImg")
 	
 	# Get new dimensions of cropped image
-	local cropImg="${modImg%.*}_mod.jpg"
 	local width=$(imageinfo --width "$cropImg")
 	local height=$(imageinfo --height "$cropImg")
 	rm "$cropImg"
