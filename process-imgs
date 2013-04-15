@@ -28,6 +28,7 @@ cat << EOF
 #        -c    Calculate projected area (requires processed images)
 #        -w    Determine tree width (requires processed images)
 #        -l    Calculate leaf area (requires leaf scan images)
+#        -d    Output projected area height distribution
 #        -A    Process Alnus specimens
 #        -P    Process Populus specimens
 #        -S    Process Salix specimens
@@ -46,6 +47,7 @@ DIR="/home/peet/Documents/Data/Hydralab/Photos"
 AP_FILE="$DIR/Projected_area.dat"
 LEAF_FILE="$DIR/Leaf_area.dat"
 WIDTH_FILE="$DIR/Widths.dat"
+DISTR_FILE="$DIR/Ap_distribution.csv"
 PH_DATA="/home/peet/Documents/Data/Hydralab/Physical_properties.csv"
 
 # List of general arguments for GIMP commands
@@ -64,7 +66,7 @@ INCH_MM=25.4	# Inch to mm conversion
 
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts ":rcwlAPSh" opt; do
+while getopts ":rcwldAPSh" opt; do
 	case $opt in
 		r)
 			RUN_GIMP=1
@@ -77,6 +79,9 @@ while getopts ":rcwlAPSh" opt; do
 			;;
 		l)
 			LEAF_AREA=1
+			;;
+		d)
+			DISTR=1
 			;;
 		A)
 			ALNUS=1
@@ -104,10 +109,10 @@ while getopts ":rcwlAPSh" opt; do
 	esac
 done
 
-# Check that 
-if [ ! $RUN_GIMP ] && [ ! $CALC_AREA ] && [ ! $CALC_WIDTH ] && [ ! $LEAF_AREA ]; then
+# Check that
+if [ ! $RUN_GIMP ] && [ ! $CALC_AREA ] && [ ! $CALC_WIDTH ] && [ ! $LEAF_AREA ] && [ ! $DISTR ]; then
 	viewHelp
-	echo "\n  *** Please specify at least one action [-r|c|w|l] ***\n"
+	echo "\n  *** Please specify at least one action [-r|c|w|l|d] ***\n"
 	exit 1
 fi
 
@@ -136,13 +141,21 @@ if [ $LEAF_AREA ]; then
 	echo "=========================================================================" >> $LEAF_FILE
 fi
 
+# Create output file for projected area distribution (will overwrite any existing file)
+if [ $DISTR ]; then
+	echo "#HEIGHT" > $DISTR_FILE
+	for i in $(seq 0 5 100); do
+		echo "$i%" >> $DISTR_FILE
+	done
+fi
+
 # ==============================================================================
 # REMOVE COLOUR BASED ON GIMP COLOUR SELECT
 #
 #	$1 - Colour (in hex)
 #	$2 - Threshold (0-255)
 #	$3 - Channel (C|R|G|B - optional, default is C)
-#	$4 - Anti-aliasing (Y|N - optional, default is Y) 
+#	$4 - Anti-aliasing (Y|N - optional, default is Y)
 # ==============================================================================
 removeColour() {
 	# Check for correct number of args
@@ -150,7 +163,7 @@ removeColour() {
 		echo "\n  *** Incorrect number of args to removeColour() ***\n"
 		exit 1
 	fi
-	
+
 	# Get colour channel to process
 	local selectChannel=""
 	if [ "$3" = 'C' ]; then
@@ -168,16 +181,16 @@ removeColour() {
 		echo "\n  *** Incorrect channel option to removeColour() ***\n"
 		exit 1
 	fi
-	
+
 	# Apply anti-aliasing or not
 	local antiAlias="TRUE"
 	if [ "$4" = 'N' ]; then
 		antiAlias="FALSE"
 	fi
-	
+
 	# Select specified colour
 	OPERATIONS="$OPERATIONS (gimp-by-color-select-full drawable \"$1\" $2 $SELECT_TYPE $antiAlias $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $selectChannel)"
-	
+
 	# Fill in selection with white
 	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
 }
@@ -190,7 +203,7 @@ removeColour() {
 #	$2 - Y co-ordinate
 #	$3 - Threshold (0-255)
 #	$4 - Channel (C|R|G|B - optional, default is C)
-#	$5 - Anti-aliasing (Y|N - optional, default is Y) 
+#	$5 - Anti-aliasing (Y|N - optional, default is Y)
 # ==============================================================================
 removeRegion() {
 	# Check for correct number of args
@@ -198,7 +211,7 @@ removeRegion() {
 		echo "\n  *** Incorrect number of args to removeRegion() ***\n"
 		exit 1
 	fi
-	
+
 	# Get colour channel to process
 	local selectChannel=""
 	if [ "$4" = 'C' ]; then
@@ -216,16 +229,16 @@ removeRegion() {
 		echo "\n  *** Incorrect channel option to removeRegion() ***\n"
 		exit 1
 	fi
-	
+
 	# Apply anti-aliasing or not
 	local antiAlias="TRUE"
 	if [ "$5" = 'N' ]; then
 		antiAlias="FALSE"
 	fi
-	
+
 	# Select specified contiguous colour region
 	OPERATIONS="$OPERATIONS (gimp-fuzzy-select-full drawable $1 $2 $3 $SELECT_TYPE $antiAlias $FEATHER $RADIUS_X $RADIUS_Y $SAMPLE_MERGED $SELECT_TRANSPARENT $selectChannel)"
-	
+
 	# Fill in selection with white
 	OPERATIONS="$OPERATIONS (gimp-edit-fill drawable WHITE-FILL)"
 }
@@ -239,23 +252,23 @@ removeRegion() {
 runGimp() {
 	# Load image
 	local gimpCmd="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$1\" \"$1\")))"
-	
+
 	# Get drawable
 	gimpCmd="$gimpCmd (drawable (car (gimp-image-get-active-layer image))) )"
-	
+
 	# Retrieve previously specified commands from global var
 	gimpCmd="$gimpCmd $OPERATIONS"
-	
+
 	# Save image
 	local outFile="${1%.*}_mod.jpg"
 	gimpCmd="$gimpCmd (gimp-file-save RUN-NONINTERACTIVE image drawable \"$outFile\" \"$outFile\")"
-	
+
 	# Close image
 	gimpCmd="$gimpCmd (gimp-image-delete image) )"
-	
+
 	# Run gimp script and redirect errors
 	$(gimp -i -b "$gimpCmd" -b '(gimp-quit TRUE)' 2>/dev/null)
-	
+
 	# Reset list of GIMP commands in global var
 	OPERATIONS=""
 }
@@ -271,7 +284,7 @@ calcArea() {
 	local modImg="${1%.jpg}_mod.jpg"
 	local tmpFile="${1%.jpg}_mod.txt"
 	local ballImg="${1%.jpg}_ball.jpg"
-	
+
 	# Get total number of pixels in image
 	local width=$(imageinfo --width "$modImg")
 	local height=$(imageinfo --height "$modImg")
@@ -283,7 +296,7 @@ calcArea() {
 	local treePixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' "$tmpFile")
 	local treePcnt=$(echo "scale=2; $treePixels / $totalPixels * 100" | bc)
 	rm "$tmpFile"
-	
+
 	# Determine how many balls in original image
 	local numBalls=$(ls -1 "${ballImg%.jpg}"* | wc -l)
 
@@ -296,10 +309,10 @@ calcArea() {
 
 		# Determine single pixel area
 		local pixelArea=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
-		
+
 		# Calculate tree projected area
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
-		
+
 		# Output results to file
 		local format=" %-15s %9i %10i %7.2f %11.4f %11s %9.4f\n"
 		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeArea" "NaN" "$treeArea" >> "$AP_FILE"
@@ -313,7 +326,7 @@ calcArea() {
 
 		# Determine single pixel area
 		local pixelAreaA=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
-		
+
 		# Calculate tree projected area
 		local treeAreaA=$(echo "scale=4; ($treePixels * $pixelAreaA) / 1000^2" | bc)
 
@@ -326,7 +339,7 @@ calcArea() {
 
 		# Determine single pixel area
 		local pixelAreaB=$(echo "scale=6; $pixelWidth * $pixelHeight" | bc)
-		
+
 		# Calculate tree projected area
 		local treeAreaB=$(echo "scale=4; ($treePixels * $pixelAreaB) / 1000^2" | bc)
 
@@ -334,7 +347,7 @@ calcArea() {
 		# Calculate average values
 		local pixelArea=$(echo "scale=6; ($pixelAreaA + $pixelAreaB) / 2" | bc)
 		local treeArea=$(echo "scale=4; ($treePixels * $pixelArea) / 1000^2" | bc)
-		
+
 		# Output results to file
 		local format=" %-15s %9i %10i %7.2f %11.4f %11.4f %9.4f\n"
 		printf "$format" $(basename "$1") "$totalPixels" "$treePixels" "$treePcnt" "$treeAreaA" "$treeAreaB" "$treeArea" >> "$AP_FILE"
@@ -352,18 +365,18 @@ calcWidth() {
 	local modImg="${1%.*}_mod.jpg"
 	local cropImg="${1%.*}_mod_trim.jpg"
 	$(convert "$modImg" -fuzz 5% -trim +repage "$cropImg")
-	
+
 	# Get new dimensions of cropped image
 	local width=$(imageinfo --width "$cropImg")
 	local height=$(imageinfo --height "$cropImg")
 	rm "$cropImg"
-	
+
 	# Use tree height to determine pixel size and tree width
 	local specimen=$(basename $1 | sed 's/_.*//')
 	local treeHeight=$(awk -F, '$1 == "'$specimen'" {print $2}' $PH_DATA)
 	local pixelLen=$(echo "scale=10; $treeHeight / $height" | bc)
 	local treeWidth=$(echo "scale=10; $pixelLen * $width" | bc)
-	
+
 	# Determine how many balls in original image
 	local ballImg="${1%.jpg}_ball.jpg"
 	local numBalls=$(ls -1 "${ballImg%.jpg}"* | wc -l)
@@ -373,7 +386,7 @@ calcWidth() {
 		local ballWidth=$(imageinfo --width "$ballImg")
 		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $ballWidth" | bc)
 		local treeWidthBall=$(echo "scale=5; $pixelWidth * $width / 1000" | bc)
-		
+
 		# Output results to file
 		local format=" %-15s %8.2f %9.3f %10.3f %10s\n"
 		printf "$format" $(basename "$1") "$treeHeight" "$treeWidth" "$treeWidthBall" "NaN" >> $WIDTH_FILE
@@ -383,7 +396,7 @@ calcWidth() {
 		local ballWidth=$(imageinfo --width "${ballImg%.jpg}-1.jpg")
 		local pixelWidth=$(echo "scale=4; $BALL_DIAM / $ballWidth" | bc)
 		local treeWidthBallA=$(echo "scale=5; $pixelWidth * $width / 1000" | bc)
-		
+
 		# Ball 2
 		# Get tree width using reference ball diameter
 		ballWidth=$(imageinfo --width "${ballImg%.jpg}-2.jpg")
@@ -405,7 +418,7 @@ leafArea() {
 	# Get image size in pixels
 	local width_pix=$(imageinfo --width "$1")
 	local height_pix=$(imageinfo --height "$1")
-	
+
 	# Convert to actual size using scanner DPI
 	local width_mm=$(echo "$width_pix $DPI $INCH_MM" | awk '{printf("%.0f", $1 / $2 * $3)}')
 	local height_mm=$(echo "$height_pix $DPI $INCH_MM" | awk '{printf("%.0f", $1 / $2 * $3)}')
@@ -431,6 +444,58 @@ leafArea() {
 
 
 # ==============================================================================
+# DETERMINE VERTICAL DISTRIBUTION OF PROJECTED AREA
+#
+#	$1 - Input file
+# ==============================================================================
+calcDistr() {
+	# Autocrop processed image to remove border
+	local modImg="${1%.*}_mod.jpg"
+	local cropImg="${1%.*}_mod_trim.jpg"
+	$(convert "$modImg" -fuzz 5% -trim +repage "$cropImg")
+
+	# Split image into chunks (each 5% of original height)
+	$(convert "$cropImg" -crop 1x20@ +repage +adjoin "${cropImg%.*}_%d.jpg")
+	rm "$cropImg"
+
+	# Get pixel area and total projected area
+	local pixelArea=$(awk '$1 == "'$(basename $1)'" {print $7 / $3}' "${AP_FILE%.*}_stats.dat" | sed 's/e/*10^/')
+	local projArea=$(awk '$1 == "'$(basename $1)'" {print $7}' "${AP_FILE%.*}_stats.dat")
+
+	# Create temp results file and initialise cumulative total
+	local cumulArea=0
+	local tmpFile="tmp.dat"
+	echo $(basename "$1")"\n0%" > "$tmpFile"
+
+	# Loop over each segment
+	for i in $(seq 0 19); do
+		# Image segment
+		local segImg="${cropImg%.*}_$i.jpg"
+
+		#~ # Count number of tree pixels - ignore any colours > rgb(250,250,250)
+		local pixFile="${1%.*}_mod.txt"
+		$(convert "$segImg" -format %c histogram:info: | sort -nr > "$pixFile")
+		$(sed -i -e 's/[\(|\)]//g' -e 's/,/ /g' "$pixFile")
+		local segPixels=$(awk '$2 < 250 || $3 < 250 || $4 <250 {SUM+=$1} END {print SUM}' "$pixFile")
+		rm "$pixFile" "$segImg"
+
+		# Calculate segment projected area and add to cumulative area
+		local segArea=$(echo "scale=10; $segPixels * $pixelArea" | bc)
+		cumulArea=$(echo "scale=10; $cumulArea + $segArea" | bc)
+		local cumulPcnt=$(echo "scale=4; ($cumulArea / $projArea) * 100" | bc)
+
+		# Output results
+		echo "$cumulPcnt%" >> $tmpFile
+	done
+
+	# Move results to main output file
+	paste -d',' $DISTR_FILE $tmpFile > "res.tmp"
+	mv "res.tmp" $DISTR_FILE
+	rm "$tmpFile"
+}
+
+
+# ==============================================================================
 # PROCESS HYDRALAB IMAGES OF TREES IN STILL AIR
 #
 #	$1 - Input file
@@ -445,7 +510,7 @@ process() {
 		runGimp $1
 		echo "done"
 	fi
-	
+
 	# Calculate projected area
 	if [ $CALC_AREA ] && [ -e "${1%.jpg}_mod.jpg" ]; then
 		echo -n "    Calculating Ap... "
@@ -458,14 +523,21 @@ process() {
 		echo "      ./process-imgs -r\n"
 		exit 1
 	fi
-	
+
 	# Determine tree width
 	if [ $CALC_WIDTH ]; then
 		echo -n "    Calculating width... "
 		calcWidth $1
 		echo "done"
 	fi
-	
+
+	# Determine vertical distribution of projected area
+	if [ $DISTR ]; then
+		echo -n "    Calculating distr..."
+		calcDistr $1
+		echo "done"
+	fi
+
 	# Notify
 	echo ""
 }
@@ -474,7 +546,7 @@ process() {
 # ==============================================================================
 # ALNUS
 # ==============================================================================
-if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
+if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ] || [ $DISTR ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# ALNUS"
@@ -532,8 +604,8 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1155 925 15
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A1/A1_5-top.jpg"
-	
-	
+
+
 	# A2
 	removeColour '#cfcdce' 40	# Light grey
 	removeColour '#53717b' 25 C N	# Light blue
@@ -594,7 +666,7 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 60 1805 15
 	removeRegion 100 1810 15
 	removeRegion 100 1780 15
-	removeRegion 100 1720 15	
+	removeRegion 100 1720 15
 	removeColour '#ffffff' 80	# White
 	process "$DIR/A2/A2_4-west.jpg"
 
@@ -678,26 +750,26 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A3/A3_3-south.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A3/A3_4-west.jpg"
-	
+
 	removeColour '#adafae' 40	# Grey
 	removeRegion 160 120 50
-	removeRegion 45 1175 20 
-	removeRegion 530 730 37 
-	removeRegion 850 500 35 
-	removeRegion 1050 750 30 
-	removeRegion 840 1010 30 
-	removeRegion 715 730 10 
-	removeRegion 740 730 5 
-	removeRegion 850 670 10 
-	removeRegion 835 540 10 
-	removeRegion 960 750 10 
-	removeRegion 1040 760 10 
-	removeRegion 820 850 5 
-	removeRegion 840 950 10 
+	removeRegion 45 1175 20
+	removeRegion 530 730 37
+	removeRegion 850 500 35
+	removeRegion 1050 750 30
+	removeRegion 840 1010 30
+	removeRegion 715 730 10
+	removeRegion 740 730 5
+	removeRegion 850 670 10
+	removeRegion 835 540 10
+	removeRegion 960 750 10
+	removeRegion 1040 760 10
+	removeRegion 820 850 5
+	removeRegion 840 950 10
 	removeColour '#ffffff' 80	# White
 	process "$DIR/A3/A3_5-top.jpg"
 
@@ -710,73 +782,73 @@ if [ $ALNUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A4/A4_2-east.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A4/A4_3-south.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/A4/A4_4-west.jpg"
-	
+
 	removeColour '#c2c2c4' 40	# Grey
 	removeRegion 260 40 15
-	removeRegion 640 880 10 
-	removeRegion 545 1115 8 
-	removeRegion 635 1225 10 
-	removeRegion 807 1134 10 
-	removeRegion 470 1115 10 
-	removeRegion 337 1127 20 
-	removeRegion 385 1110 20 
-	removeRegion 331 1119 10 
-	removeRegion 530 1130 15 
-	removeRegion 320 1170 20 
-	removeRegion 622 1160 20 
-	removeRegion 660 1155 20 
-	removeRegion 850 1120 20 
-	removeRegion 905 1128 75 
-	removeRegion 626 1020 5 
+	removeRegion 640 880 10
+	removeRegion 545 1115 8
+	removeRegion 635 1225 10
+	removeRegion 807 1134 10
+	removeRegion 470 1115 10
+	removeRegion 337 1127 20
+	removeRegion 385 1110 20
+	removeRegion 331 1119 10
+	removeRegion 530 1130 15
+	removeRegion 320 1170 20
+	removeRegion 622 1160 20
+	removeRegion 660 1155 20
+	removeRegion 850 1120 20
+	removeRegion 905 1128 75
+	removeRegion 626 1020 5
 	removeColour '#ffffff' 80	# White
 	process "$DIR/A4/A4_5-top.jpg"
 
 
 	# A5
 	removeColour '#6a8286' 35 B	# Light blue
-	removeColour '#ffffff' 100	# White	
+	removeColour '#ffffff' 100	# White
 	process "$DIR/A5/A5_1-north.jpg"
-	
+
 	removeColour '#6c7d87' 30 B	# Light blue
-	removeColour '#ffffff' 80	# White	
+	removeColour '#ffffff' 80	# White
 	process "$DIR/A5/A5_2-east.jpg"
-	
+
 	removeColour '#6c7d87' 30 B	# Light blue
-	removeColour '#ffffff' 80	# White	
+	removeColour '#ffffff' 80	# White
 	process "$DIR/A5/A5_3-south.jpg"
 
 	removeColour '#6c7d87' 30 B	# Light blue
-	removeColour '#ffffff' 80	# White	
+	removeColour '#ffffff' 80	# White
 	process "$DIR/A5/A5_4-west.jpg"
 
 	removeColour '#c2c2c4' 40	# Grey
-	removeRegion 138 762 30 
-	removeRegion 240 670 30 
-	removeRegion 240 647 20 
-	removeRegion 315 660 20 
-	removeRegion 563 393 20 
-	removeRegion 565 435 15 
-	removeRegion 555 415 40 
-	removeRegion 800 665 20 
-	removeRegion 850 680 20 
-	removeRegion 823 675 20 
-	removeRegion 530 670 20 
-	removeRegion 735 668 10 
-	removeRegion 670 672 10 
-	removeRegion 540 710 10 
-	removeRegion 535 816 8 
-	removeRegion 536 644 8 
-	removeRegion 544 552 8 
-	removeRegion 550 510 8 
-	removeRegion 341 654 8 
+	removeRegion 138 762 30
+	removeRegion 240 670 30
+	removeRegion 240 647 20
+	removeRegion 315 660 20
+	removeRegion 563 393 20
+	removeRegion 565 435 15
+	removeRegion 555 415 40
+	removeRegion 800 665 20
+	removeRegion 850 680 20
+	removeRegion 823 675 20
+	removeRegion 530 670 20
+	removeRegion 735 668 10
+	removeRegion 670 672 10
+	removeRegion 540 710 10
+	removeRegion 535 816 8
+	removeRegion 536 644 8
+	removeRegion 544 552 8
+	removeRegion 550 510 8
+	removeRegion 341 654 8
 	removeColour '#ffffff' 80	# White
 	process "$DIR/A5/A5_5-top.jpg"
 fi
@@ -785,7 +857,7 @@ fi
 # ==============================================================================
 # POPULUS
 # ==============================================================================
-if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
+if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ] || [ $DISTR ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# POPULUS"
@@ -795,36 +867,36 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	if [ $CALC_AREA ] && [ $ALNUS ]; then
 		echo "" >> $AP_FILE
 	fi
-	
+
 	# Add delimiter in tree width file
 	if [ $CALC_WIDTH ] && [ $ALNUS ]; then
 		echo "" >> $WIDTH_FILE
 	fi
-	
+
 	# P1
 	removeColour '#898989' 20	# Drak grey
 	removeColour '#abadac' 20	# Light grey
-	removeRegion 547 1094 10 
-	removeRegion 415 1810 15 
-	removeRegion 410 1870 15 
+	removeRegion 547 1094 10
+	removeRegion 415 1810 15
+	removeRegion 410 1870 15
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P1/P1_1-north.jpg"
 
 	removeColour '#898989' 20	# Drak grey
 	removeColour '#abadac' 20	# Light grey
-	removeRegion 385 1115 20 
-	removeRegion 390 1826 10 
-	removeRegion 305 1855 20 
-	removeRegion 305 1880 20 
-	removeRegion 270 1900 20 
-	removeRegion 300 2180 35 
-	removeRegion 360 1807 25 
+	removeRegion 385 1115 20
+	removeRegion 390 1826 10
+	removeRegion 305 1855 20
+	removeRegion 305 1880 20
+	removeRegion 270 1900 20
+	removeRegion 300 2180 35
+	removeRegion 360 1807 25
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P1/P1_2-east.jpg"
 
 	removeColour '#aaa9ae' 45 C N	# Blue grey
 	removeColour '#777775' 20 C N	# Grey
-	removeRegion 20 440 25 
+	removeRegion 20 440 25
 	removeRegion 721 1105 15
 	removeRegion 745 1779 10
 	removeColour '#ffffff' 60	# White
@@ -833,7 +905,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#929699' 45 C N	# Blue grey
 	removeColour '#6d6e66' 10 C N	# Grey
 	removeColour '#c3bfbc' 10 C N	# Light grey
-	removeRegion 540 1200 13 
+	removeRegion 540 1200 13
 	removeRegion 555 1826 10
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P1/P1_4-west.jpg"
@@ -845,27 +917,27 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#304546' 20	# Dark blue
 	removeColour '#c0bec3' 20	# Light grey
 	removeColour '#9a9899' 20	# Dark grey
-	removeRegion 500 1670 25 
-	removeRegion 540 1670 25 
-	removeRegion 570 1350 30 
-	removeRegion 110 1050 30 
-	removeRegion 30 1080 15 
-	removeRegion 450 1450 20 
-	removeRegion 410 1400 8 
-	removeRegion 440 1400 15 
-	removeRegion 430 1340 15 
-	removeRegion 450 1330 15 
-	removeRegion 280 1085 20 
-	removeRegion 30 1000 15 
-	removeRegion 30 1030 15 
-	removeRegion 460 1480 25 
-	removeRegion 385 1440 35 
-	removeRegion 435 1500 50 
+	removeRegion 500 1670 25
+	removeRegion 540 1670 25
+	removeRegion 570 1350 30
+	removeRegion 110 1050 30
+	removeRegion 30 1080 15
+	removeRegion 450 1450 20
+	removeRegion 410 1400 8
+	removeRegion 440 1400 15
+	removeRegion 430 1340 15
+	removeRegion 450 1330 15
+	removeRegion 280 1085 20
+	removeRegion 30 1000 15
+	removeRegion 30 1030 15
+	removeRegion 460 1480 25
+	removeRegion 385 1440 35
+	removeRegion 435 1500 50
 	removeColour '#23291d' 15	# Dark green
 	removeColour '#182009' 15	# Dark green
-	removeRegion 1050 1250 15 
-	removeRegion 950 1250 30 
-	removeRegion 940 1200 15 
+	removeRegion 1050 1250 15
+	removeRegion 950 1250 30
+	removeRegion 940 1200 15
 	removeColour '#dbd9e3' 30	# Purple grey
 	removeColour '#758f90' 20	# Blue
 	removeColour '#a8b0b3' 20	# Grey blue
@@ -929,7 +1001,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1240 1140 10
 	removeColour '#ffffff' 45	# White
 	process "$DIR/P2/P2_3-south.jpg"
-	
+
 	removeColour '#486877' 25 C N	# Blue
 	removeColour '#3f575b' 25 C N	# Green blue
 	removeColour '#283c31' 20 C N	# Dark gren blue
@@ -1026,8 +1098,8 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 288 2157 50
 	removeColour '#ffffff' 70	# White
 	process "$DIR/P2/P2_5-top.jpg"
-	
-	
+
+
 	# P2B1 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -1043,7 +1115,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
+
 	# P2B2 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -1068,33 +1140,33 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P3/P3_2-east.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P3/P3_3-south.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P3/P3_4-west.jpg"
-	
+
 	removeColour '#c2c2c4' 40	# Grey
-	removeRegion 180 890 20 
-	removeRegion 180 1150 20 
-	removeRegion 1440 40 20 
-	removeRegion 1600 40 20 
-	removeRegion 1633 50 40 
-	removeRegion 1452 1023 40 
-	removeRegion 1457 955 20 
-	removeRegion 1462 1053 20 
-	removeRegion 1465 1100 25 
-	removeRegion 961 1462 20 
-	removeRegion 1047 1448 20 
-	removeRegion 1150 1440 10 
-	removeRegion 1525 1450 10 
-	removeRegion 1450 1550 20 
-	removeRegion 1454 1455 20 
-	removeRegion 1500 1500 40 
-	removeRegion 1456 1132 10 
+	removeRegion 180 890 20
+	removeRegion 180 1150 20
+	removeRegion 1440 40 20
+	removeRegion 1600 40 20
+	removeRegion 1633 50 40
+	removeRegion 1452 1023 40
+	removeRegion 1457 955 20
+	removeRegion 1462 1053 20
+	removeRegion 1465 1100 25
+	removeRegion 961 1462 20
+	removeRegion 1047 1448 20
+	removeRegion 1150 1440 10
+	removeRegion 1525 1450 10
+	removeRegion 1450 1550 20
+	removeRegion 1454 1455 20
+	removeRegion 1500 1500 40
+	removeRegion 1456 1132 10
 	removeColour '#ffffff' 80	# White
 	process "$DIR/P3/P3_5-top.jpg"
 
@@ -1119,7 +1191,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1140 1805 15
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P4/P4_1-north.jpg"
-	
+
 	removeRegion 250 1410 20
 	removeColour '#4f666c' 15 C N	# Blue
 	removeColour '#425657' 15 C N	# Blue
@@ -1159,7 +1231,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#8e8b84' 30 C N	# Grey
 	removeColour '#ffffff' 60	# White
 	process "$DIR/P4/P4_3-south.jpg"
-	
+
 	removeRegion 670 1540 10
 	removeRegion 640 1475 12
 	removeRegion 990 1730 12
@@ -1170,7 +1242,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#c5c3c8' 30 C N	# Purple grey
 	removeColour '#ffffff' 50	# White
 	process "$DIR/P4/P4_4-west.jpg"
-	
+
 	removeColour '#b8b8ba' 30 C N	# Grey
 	removeColour '#939391' 30 C N	# Grey
 	removeRegion 800 2060 30
@@ -1238,8 +1310,8 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 2727 606 10
 	removeColour '#ffffff' 70	# White
 	process "$DIR/P4/P4_5-top.jpg"
-	
-	
+
+
 	# P4B1 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -1255,7 +1327,7 @@ if [ $POPULUS ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
+
 	# P4B2 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -1276,12 +1348,12 @@ fi
 # ==============================================================================
 # SALIX
 # ==============================================================================
-if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
+if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ] || [ $DISTR ]); then
 	# Notify
 	echo "\n# --------------------------------------"
 	echo "# SALIX"
 	echo "# --------------------------------------\n"
-	
+
 	# Add delimiter in projected area file
 	if [ $CALC_AREA ] && ([ $ALNUS ] || [ $POPULUS ]); then
 		echo "" >> $AP_FILE
@@ -1291,14 +1363,14 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	if [ $CALC_WIDTH ] && ([ $ALNUS ] || [ $POPULUS ]); then
 		echo "" >> $WIDTH_FILE
 	fi
-	
+
 	# S1
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S1/S1_1-north.jpg"
-	
+
 	removeColour '#8399a7' 20 B
 	removeColour '#7b8785' 20 B
 	removeColour '#9fabae' 20 B
@@ -1316,33 +1388,33 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#9fabae' 20 B
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S1/S1_4-west.jpg"
-	
+
 	removeColour '#c5c4c9' 40	# Grey
-	removeRegion 950 1470 20 
-	removeRegion 390 1400 30 
-	removeRegion 540 1460 20 
-	removeRegion 470 1384 40 
-	removeRegion 493 1401 40 
-	removeRegion 500 1333 40 
-	removeRegion 750 1370 40 
-	removeRegion 670 520 30 
-	removeRegion 740 500 20 
-	removeRegion 684 513 5 
-	removeRegion 718 516 15 
-	removeRegion 920 520 15 
-	removeRegion 1100 520 15 
-	removeRegion 990 700 10 
-	removeRegion 980 610 10 
-	removeRegion 994 463 10 
-	removeRegion 1005 485 25 
-	removeRegion 1332 187 25 
-	removeRegion 970 800 20 
-	removeRegion 990 800 20 
-	removeRegion 990 770 20 
-	removeRegion 980 783 20 
-	removeRegion 1250 515 20 
-	removeRegion 1267 527 20 
-	removeRegion 1290 530 20 
+	removeRegion 950 1470 20
+	removeRegion 390 1400 30
+	removeRegion 540 1460 20
+	removeRegion 470 1384 40
+	removeRegion 493 1401 40
+	removeRegion 500 1333 40
+	removeRegion 750 1370 40
+	removeRegion 670 520 30
+	removeRegion 740 500 20
+	removeRegion 684 513 5
+	removeRegion 718 516 15
+	removeRegion 920 520 15
+	removeRegion 1100 520 15
+	removeRegion 990 700 10
+	removeRegion 980 610 10
+	removeRegion 994 463 10
+	removeRegion 1005 485 25
+	removeRegion 1332 187 25
+	removeRegion 970 800 20
+	removeRegion 990 800 20
+	removeRegion 990 770 20
+	removeRegion 980 783 20
+	removeRegion 1250 515 20
+	removeRegion 1267 527 20
+	removeRegion 1290 530 20
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S1/S1_5-top.jpg"
 
@@ -1355,11 +1427,11 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S2/S2_2-east.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S2/S2_3-south.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S2/S2_4-west.jpg"
@@ -1368,34 +1440,34 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#cbcacf' 20 C N
 	removeColour '#aeb0af' 20 C N
 	removeRegion 100 1330 30 R
-	removeRegion 700 1495 15 
-	removeRegion 800 1495 15 
-	removeRegion 1197 987 25 
-	removeRegion 906 1150 30 
-	removeRegion 885 1130 25 
-	removeRegion 892 1175 25 
-	removeRegion 1200 900 25 
-	removeRegion 1050 880 10 
-	removeRegion 888 1013 8 
-	removeRegion 908 907 8 
-	removeRegion 594 875 20 
-	removeRegion 590 890 20 
-	removeRegion 616 886 20 
-	removeRegion 626 891 20 
-	removeRegion 630 880 20 
-	removeRegion 620 880 20 
-	removeRegion 730 885 10 
-	removeRegion 840 894 10 
-	removeRegion 810 873 10 
-	removeRegion 912 620 30 
-	removeRegion 885 590 30 
-	removeRegion 907 584 30 
-	removeRegion 900 610 30 
-	removeRegion 910 700 10 
-	removeRegion 890 850 6 
-	removeRegion 892 892 20 
-	removeRegion 872 927 20 
-	removeRegion 886 770 5 
+	removeRegion 700 1495 15
+	removeRegion 800 1495 15
+	removeRegion 1197 987 25
+	removeRegion 906 1150 30
+	removeRegion 885 1130 25
+	removeRegion 892 1175 25
+	removeRegion 1200 900 25
+	removeRegion 1050 880 10
+	removeRegion 888 1013 8
+	removeRegion 908 907 8
+	removeRegion 594 875 20
+	removeRegion 590 890 20
+	removeRegion 616 886 20
+	removeRegion 626 891 20
+	removeRegion 630 880 20
+	removeRegion 620 880 20
+	removeRegion 730 885 10
+	removeRegion 840 894 10
+	removeRegion 810 873 10
+	removeRegion 912 620 30
+	removeRegion 885 590 30
+	removeRegion 907 584 30
+	removeRegion 900 610 30
+	removeRegion 910 700 10
+	removeRegion 890 850 6
+	removeRegion 892 892 20
+	removeRegion 872 927 20
+	removeRegion 886 770 5
 	removeColour '#ffffff' 35	# White
 	process "$DIR/S2/S2_5-top.jpg"
 
@@ -1433,7 +1505,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#b9b7c2' 20 C N	# Blue grey
 	removeColour '#ffffff' 50	# White
 	process "$DIR/S3/S3_2-east.jpg"
-	
+
 	removeRegion 44 1078 20
 	removeRegion 30 1040 15
 	removeRegion 25 1060 15
@@ -1478,7 +1550,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#8e8f8a' 12	# Grey
 	removeColour '#ffffff' 50	# White
 	process "$DIR/S3/S3_4-west.jpg"
-	
+
 	removeColour '#d0cfd4' 30 C N	# Blue white
 	removeColour '#7c70ae' 25 C N	# Purple
 	removeRegion 490 2530 20
@@ -1520,7 +1592,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1630 560 30
 	removeRegion 1640 550 30
 	removeRegion 1660 550 30
-	removeRegion 1640 670 30 
+	removeRegion 1640 670 30
 	removeRegion 1670 610 20
 	removeRegion 1700 520 20
 	removeRegion 1640 700 30
@@ -1609,10 +1681,10 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#949398' 20 C N	# Grey
 	removeColour '#7c8081' 20 C N	# Blue grey
 	removeColour '#b3b3b3' 20 C N	# Red grey
-	removeColour '#ffffff' 70	# White 
+	removeColour '#ffffff' 70	# White
 	process "$DIR/S3/S3_5-top.jpg"
-	
-	
+
+
 	# S4
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
@@ -1623,35 +1695,35 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S4/S4_2-east.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S4/S4_3-south.jpg"
-	
+
 	removeColour '#6c8893' 40 B	# Light blue
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S4/S4_4-west.jpg"
 
 	removeColour '#c0c0c2' 40	# Grey
-	removeRegion 1003 975 20 
-	removeRegion 976 948 20 
-	removeRegion 450 750 20 
-	removeRegion 640 760 10 
-	removeRegion 590 755 10 
-	removeRegion 930 770 10 
-	removeRegion 740 566 10 
-	removeRegion 746 650 10 
-	removeRegion 760 840 14 
-	removeRegion 750 920 15 
-	removeRegion 760 990 20 
-	removeRegion 750 1010 30 
-	removeRegion 1000 765 30 
-	removeRegion 744 480 30 
-	removeRegion 740 520 30 
-	removeRegion 750 495 20 
-	removeRegion 753 466 20 
-	removeRegion 750 505 20 
-	removeRegion 763 745 20 
+	removeRegion 1003 975 20
+	removeRegion 976 948 20
+	removeRegion 450 750 20
+	removeRegion 640 760 10
+	removeRegion 590 755 10
+	removeRegion 930 770 10
+	removeRegion 740 566 10
+	removeRegion 746 650 10
+	removeRegion 760 840 14
+	removeRegion 750 920 15
+	removeRegion 760 990 20
+	removeRegion 750 1010 30
+	removeRegion 1000 765 30
+	removeRegion 744 480 30
+	removeRegion 740 520 30
+	removeRegion 750 495 20
+	removeRegion 753 466 20
+	removeRegion 750 505 20
+	removeRegion 763 745 20
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S4/S4_5-top.jpg"
 
@@ -2121,7 +2193,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1666 1310 20
 	removeRegion 1690 1230 20
 	removeRegion 1780 1250 20
-	removeRegion 1820 1260 20 
+	removeRegion 1820 1260 20
 	removeColour '#52676c' 25 C N	# Blue
 	removeColour '#3f4d4e' 25 C N	# Blue
 	removeColour '#abaaa5' 25 C N	# Grey
@@ -2210,8 +2282,8 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 		for file in $files; do
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
-	fi	
-	
+	fi
+
 	# S5B2 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -2227,7 +2299,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
+
 
 	# S6
 	removeColour '#6c8893' 40 B	# Light blue
@@ -2250,84 +2322,84 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 
 	removeColour '#b3b3b3' 30 C N	# Light grey
 	removeColour '#898987' 30 C N	# Dark grey
-	removeRegion 410 2050 20 
-	removeRegion 430 2050 20 
-	removeRegion 1090 2050 20 
-	removeRegion 1550 2000 30 
-	removeRegion 1700 1955 30 
-	removeRegion 1680 1915 30 
-	removeRegion 1670 1377 30 
-	removeRegion 1810 1455 10 
-	removeRegion 1720 1430 10 
-	removeRegion 1800 1180 10 
-	removeRegion 1730 1193 10 
-	removeRegion 1720 1140 10 
-	removeRegion 1690 1140 30 
-	removeRegion 1675 1165 30 
-	removeRegion 1680 920 30 
-	removeRegion 1690 880 30 
-	removeRegion 1745 810 30 
-	removeRegion 1675 940 30 
-	removeRegion 1745 980 10 
-	removeRegion 1680 863 10 
-	removeRegion 2130 880 20 
-	removeRegion 2130 840 20 
-	removeRegion 2170 900 20 
-	removeRegion 2180 850 20 
-	removeRegion 2240 940 20 
-	removeRegion 2090 1010 30 
-	removeRegion 1780 940 15 
-	removeRegion 1950 880 15 
-	removeRegion 1784 761 10 
-	removeRegion 1590 630 30 
-	removeRegion 1560 600 30 
-	removeRegion 1690 480 30 
-	removeRegion 1680 445 40 
-	removeRegion 1700 520 20 
-	removeRegion 1800 400 20 
-	removeRegion 1690 335 15 
-	removeRegion 1655 308 30 
-	removeRegion 1520 420 20 
-	removeRegion 1010 446 50 
-	removeRegion 960 430 50 
-	removeRegion 960 450 50 
-	removeRegion 985 335 10 
-	removeRegion 1080 260 10 
-	removeRegion 1060 210 15 
-	removeRegion 880 410 15 
-	removeRegion 930 130 15 
-	removeRegion 935 65 30 
-	removeRegion 100 600 30 
-	removeRegion 370 1155 10 
-	removeRegion 390 1143 10 
-	removeRegion 300 1147 10 
-	removeRegion 240 1146 26 
-	removeRegion 222 1146 26 
-	removeRegion 530 1187 6 
-	removeRegion 543 1286 10 
-	removeRegion 550 1300 10 
-	removeRegion 530 1330 10 
-	removeRegion 530 1370 10 
-	removeRegion 630 1160 10 
-	removeRegion 590 1140 10 
-	removeRegion 700 1150 10 
-	removeRegion 544 1082 10 
-	removeRegion 545 1023 5 
-	removeRegion 525 935 10 
-	removeRegion 535 895 20 
-	removeRegion 555 825 20 
-	removeRegion 537 851 15 
-	removeRegion 538 862 20 
-	removeRegion 780 1140 20 
-	removeRegion 800 1160 20 
-	removeRegion 864 1140 20 
-	removeRegion 854 1152 20 
-	removeRegion 820 1140 20 
-	removeRegion 802 1136 20 
-	removeRegion 540 1400 20 
-	removeRegion 520 1460 20 
-	removeRegion 534 1437 20 
-	removeRegion 480 1145 20 
+	removeRegion 410 2050 20
+	removeRegion 430 2050 20
+	removeRegion 1090 2050 20
+	removeRegion 1550 2000 30
+	removeRegion 1700 1955 30
+	removeRegion 1680 1915 30
+	removeRegion 1670 1377 30
+	removeRegion 1810 1455 10
+	removeRegion 1720 1430 10
+	removeRegion 1800 1180 10
+	removeRegion 1730 1193 10
+	removeRegion 1720 1140 10
+	removeRegion 1690 1140 30
+	removeRegion 1675 1165 30
+	removeRegion 1680 920 30
+	removeRegion 1690 880 30
+	removeRegion 1745 810 30
+	removeRegion 1675 940 30
+	removeRegion 1745 980 10
+	removeRegion 1680 863 10
+	removeRegion 2130 880 20
+	removeRegion 2130 840 20
+	removeRegion 2170 900 20
+	removeRegion 2180 850 20
+	removeRegion 2240 940 20
+	removeRegion 2090 1010 30
+	removeRegion 1780 940 15
+	removeRegion 1950 880 15
+	removeRegion 1784 761 10
+	removeRegion 1590 630 30
+	removeRegion 1560 600 30
+	removeRegion 1690 480 30
+	removeRegion 1680 445 40
+	removeRegion 1700 520 20
+	removeRegion 1800 400 20
+	removeRegion 1690 335 15
+	removeRegion 1655 308 30
+	removeRegion 1520 420 20
+	removeRegion 1010 446 50
+	removeRegion 960 430 50
+	removeRegion 960 450 50
+	removeRegion 985 335 10
+	removeRegion 1080 260 10
+	removeRegion 1060 210 15
+	removeRegion 880 410 15
+	removeRegion 930 130 15
+	removeRegion 935 65 30
+	removeRegion 100 600 30
+	removeRegion 370 1155 10
+	removeRegion 390 1143 10
+	removeRegion 300 1147 10
+	removeRegion 240 1146 26
+	removeRegion 222 1146 26
+	removeRegion 530 1187 6
+	removeRegion 543 1286 10
+	removeRegion 550 1300 10
+	removeRegion 530 1330 10
+	removeRegion 530 1370 10
+	removeRegion 630 1160 10
+	removeRegion 590 1140 10
+	removeRegion 700 1150 10
+	removeRegion 544 1082 10
+	removeRegion 545 1023 5
+	removeRegion 525 935 10
+	removeRegion 535 895 20
+	removeRegion 555 825 20
+	removeRegion 537 851 15
+	removeRegion 538 862 20
+	removeRegion 780 1140 20
+	removeRegion 800 1160 20
+	removeRegion 864 1140 20
+	removeRegion 854 1152 20
+	removeRegion 820 1140 20
+	removeRegion 802 1136 20
+	removeRegion 540 1400 20
+	removeRegion 520 1460 20
+	removeRegion 534 1437 20
+	removeRegion 480 1145 20
 	removeColour '#ffffff' 60	# White
 	process "$DIR/S6/S6_5-top.jpg"
 
@@ -2348,7 +2420,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 		done
 	fi
 
-	
+
 	# S6B2 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -2364,7 +2436,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
+
 
 	# S7
 	removeColour '#899b9f' 40 B	# Light blue
@@ -2374,13 +2446,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
 	process "$DIR/S7/S7_2-east.jpg"
-	
+
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#a4aaa6' 20	# Grey blue
 	removeColour '#506761' 12	# Green blue
 	removeColour '#ffffff' 50	# White
 	process "$DIR/S7/S7_3-south.jpg"
-	
+
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#a4aaa6' 20	# Grey blue
 	removeColour '#506761' 12	# Green blue
@@ -2473,8 +2545,8 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
-	
+
+
 	# S7B2 - No photos
 	if [ $CALC_AREA ]; then
 		format=" %-17s %8s %10s %7s %11s %11s %9s\n"
@@ -2489,7 +2561,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 		for file in $files; do
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
-	fi	
+	fi
 
 	# S7B3 - No photos
 	if [ $CALC_AREA ]; then
@@ -2506,7 +2578,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 			printf "$format" $(basename "$file") "NaN" "NaN" "NaN" "NaN" >> "$WIDTH_FILE"
 		done
 	fi
-	
+
 	# S8
 	removeColour '#899b9f' 40 B	# Light blue
 	removeColour '#ffffff' 50	# White
@@ -2515,7 +2587,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#6c7c7b' 30 B	# Blue
 	removeColour '#b9c2c1' 50	# Light blue
 	process "$DIR/S8/S8_2-east.jpg"
-	
+
 	removeColour '#6c7c7b' 30 B	# Blue
 	removeColour '#b9c2c1' 50	# Light blue
 	process "$DIR/S8/S8_3-south.jpg"
@@ -2528,7 +2600,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 85 1985 25
 	removeRegion 190 40 50
 	removeRegion 2250 200 30
-	removeRegion 361 958 15 
+	removeRegion 361 958 15
 	removeRegion 359 960 15
 	removeRegion 1426 629 30
 	removeRegion 1444 624 30
@@ -2560,8 +2632,8 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1466 1036 20
 	removeColour '#ffffff' 80	# White
 	process "$DIR/S8/S8_5-top.jpg"
-	
-	
+
+
 	# S9
 	removeRegion 402 607 15
 	removeRegion 426 636 15
@@ -2572,7 +2644,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#567d8c' 20 C N	# Blue
 	removeColour '#416364' 20 C N	# Green blue
 	removeColour '#5c7172' 20 C N	# Green blue
-	removeColour '#afaeaa' 30 C N	# Grey 
+	removeColour '#afaeaa' 30 C N	# Grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S9/S9_1-north.jpg"
 
@@ -2602,7 +2674,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S9/S9_2-east.jpg"
-	
+
 	removeRegion 11 522 20
 	removeRegion 105 573 20
 	removeRegion 233 832 20
@@ -2650,7 +2722,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#416364' 25 C N	# Green blue
 	removeColour '#5c7172' 20 C N	# Green blue
 	removeColour '#344f48' 15 C N	# Green blue
-	removeColour '#afaeaa' 30 C N	# Grey 
+	removeColour '#afaeaa' 30 C N	# Grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S9/S9_4-west.jpg"
 
@@ -2660,7 +2732,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1850 720 30
 	removeRegion 1910 690 30
 	removeRegion 1830 790 30
-	removeRegion 1920 770 40 
+	removeRegion 1920 770 40
 	removeRegion 1910 830 40
 	removeRegion 1910 800 40
 	removeRegion 1870 830 40
@@ -2739,7 +2811,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 860 2100 25
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S9/S9_5-top.jpg"
-	
+
 
 	# S10
 	removeRegion 404 1125 15
@@ -2796,7 +2868,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S10/S10_2-east.jpg"
-	
+
 	removeRegion 575 1166 15
 	removeRegion 583 1286 15
 	removeRegion 656 1310 15
@@ -2819,7 +2891,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S10/S10_3-south.jpg"
-	
+
 	removeRegion 1013 1513 25
 	removeRegion 567 1285 15
 	removeRegion 620 1200 15
@@ -2842,7 +2914,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#c0b6bf' 20 C N	# Purple grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S10/S10_4-west.jpg"
-	
+
 	removeRegion 650 83 12
 	removeRegion 1050 130 12
 	removeRegion 1150 100 12
@@ -2878,16 +2950,16 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1432 1527 20
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S10/S10_5-top.jpg"
-	
+
 
 	# S11
 	removeRegion 190 1090 25
 	removeRegion 190 1030 25
 	removeColour '#6f726b' 20	# Grey
 	removeColour '#57573b' 15 C N	# Green grey
-	removeColour '#7d8072' 15 C N	# Grey 
+	removeColour '#7d8072' 15 C N	# Grey
 	removeColour '#356164' 30 C N	# Blue
-	removeColour '#2d4b43' 20 C N	# Green blue 
+	removeColour '#2d4b43' 20 C N	# Green blue
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
@@ -2896,9 +2968,9 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 65 1210 20
 	removeColour '#6f726b' 20	# Grey
 	removeColour '#57573b' 15 C N	# Green grey
-	removeColour '#7d8072' 15 C N	# Grey 
+	removeColour '#7d8072' 15 C N	# Grey
 	removeColour '#356164' 30 C N	# Blue
-	removeColour '#2d4b43' 20 C N	# Green blue 
+	removeColour '#2d4b43' 20 C N	# Green blue
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
@@ -2911,9 +2983,9 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1334 1140 20
 	removeColour '#6f726b' 20	# Grey
 	removeColour '#57573b' 20 C N	# Green grey
-	removeColour '#7d8072' 15 C N	# Grey 
+	removeColour '#7d8072' 15 C N	# Grey
 	removeColour '#356164' 30 C N	# Blue
-	removeColour '#2d4b43' 20 C N	# Green blue 
+	removeColour '#2d4b43' 20 C N	# Green blue
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
@@ -2921,14 +2993,14 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 
 	removeColour '#6f726b' 20	# Grey
 	removeColour '#57573b' 20 C N	# Green grey
-	removeColour '#7d8072' 15 C N	# Grey 
+	removeColour '#7d8072' 15 C N	# Grey
 	removeColour '#356164' 30 C N	# Blue
-	removeColour '#2d4b43' 20 C N	# Green blue 
+	removeColour '#2d4b43' 20 C N	# Green blue
 	removeColour '#75949e' 50 C N	# Light blue
 	removeColour '#b9bdbe' 30 C N	# Light grey
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S11/S11_4-west.jpg"
-	
+
 	removeColour '#c0babc' 40	# Pink Grey
 	removeRegion 90 670 20
 	removeRegion 915 1670 20
@@ -2995,7 +3067,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 2493 740 7
 	removeColour '#ffffff' 70	# White
 	process "$DIR/S11/S11_5-top.jpg"
-	
+
 
 	# S12
 	removeRegion 30 750 20
@@ -3003,13 +3075,13 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 1010 1793 20
 	removeColour '#86817b' 25 C N	# Grey
 	removeColour '#415d68' 24 C N	# Blue
-	removeColour '#374c45' 20 C N	# Green blue 
+	removeColour '#374c45' 20 C N	# Green blue
 	removeColour '#666853' 20 C N	# Green grey
 	removeColour '#b5b6b8' 30 C N	# Blue grey
 	removeColour '#9f9f97' 30 C N	# Grey
-	removeColour '#ffffff' 60	# White 
+	removeColour '#ffffff' 60	# White
 	process "$DIR/S12/S12_1-north.jpg"
-	
+
 	removeRegion 1510 1480 15
 	removeRegion 1640 1200 15
 	removeRegion 1820 1500 15
@@ -3028,22 +3100,22 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#384d46' 20 C N	# Green blue
 	removeColour '#4d6f79' 30 C N	# Blue
 	removeColour '#aaa6a3' 30 C N	# Grey
-	removeColour '#ffffff' 70	# White 
+	removeColour '#ffffff' 70	# White
 	process "$DIR/S12/S12_2-east.jpg"
-	
+
 	removeRegion 700 1220 8
 	removeRegion 730 1220 10
 	removeRegion 750 1210 10
 	removeRegion 780 1210 10
 	removeColour '#86817b' 30 C N	# Grey
 	removeColour '#415d68' 24 C N	# Blue
-	removeColour '#374c45' 20 C N	# Green blue 
+	removeColour '#374c45' 20 C N	# Green blue
 	removeColour '#666853' 20 C N	# Green grey
 	removeColour '#b5b6b8' 30 C N	# Blue grey
 	removeColour '#9f9f97' 30 C N	# Grey
-	removeColour '#ffffff' 60	# White 
+	removeColour '#ffffff' 60	# White
 	process "$DIR/S12/S12_3-south.jpg"
-	
+
 	removeRegion 1450 1575 20
 	removeRegion 1400 1480 15
 	removeRegion 1590 1270 20
@@ -3076,7 +3148,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeColour '#384d46' 20 C N	# Green blue
 	removeColour '#4d6f79' 30 C N	# Blue
 	removeColour '#aaa6a3' 30 C N	# Grey
-	removeColour '#ffffff' 60	# White 
+	removeColour '#ffffff' 60	# White
 	process "$DIR/S12/S12_4-west.jpg"
 
 	removeColour '#a8b7bc' 25	# Blue
@@ -3126,7 +3198,7 @@ if [ $SALIX ] && ([ $RUN_GIMP ] || [ $CALC_AREA ] || [ $CALC_WIDTH ]); then
 	removeRegion 492 349 60
 	removeRegion 412 256 60
 	removeRegion 435 257 60
-	removeColour '#ffffff' 60	# White 
+	removeColour '#ffffff' 60	# White
 	process "$DIR/S12/S12_5-top.jpg"
 fi
 
@@ -3154,12 +3226,12 @@ if [ $CALC_AREA ]; then
 			print \
 		} \
 	}' "$AP_FILE" >> "$tmp"
-	
+
 	mv "$AP_FILE" "${AP_FILE%.*}_stats.dat"
 	mv "$tmp" "${AP_FILE%.*}.csv"
-	
-	
-	
+
+
+
 	FV_DATA="/home/peet/Documents/Data/Hydralab/Analysis/data/F-vs-U.csv"
 	AP_DATA="${AP_FILE%.*}.csv"
 	CD_DATA="Cd_stiff.csv"
@@ -3213,7 +3285,7 @@ if [ $CALC_WIDTH ]; then
 			print \
 		} \
 	}' "$WIDTH_FILE" >> "$tmp"
-	
+
 	mv "$WIDTH_FILE" "${WIDTH_FILE%.*}_stats.dat"
 	mv "$tmp" "${WIDTH_FILE%.*}.csv"
 fi
@@ -3225,16 +3297,16 @@ if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 	echo "\n# --------------------------------------"
 	echo "# LEAF AREA"
 	echo "# --------------------------------------\n"
-	
+
 	# Find all leaf photos
 	files=$(find $DIR/ -type f -name '*_leaf_*[0-9].jpg' | sort)
-	
+
 	# Loop through each photo
 	species="A"
 	for file in $files; do
 		# Notify
 		echo "  Processing: $(basename $file)"
-		
+
 		# Remove background colour
 		if [ $RUN_GIMP ]; then
 			echo -n "    Running GIMP... "
@@ -3243,7 +3315,7 @@ if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 			runGimp "$file"
 			echo "done"
 		fi
-		
+
 		# Calculate leaf area
 		if [ $LEAF_AREA ]; then
 			# Format leaf area output file
@@ -3252,7 +3324,7 @@ if [ $LEAF_AREA ] || [ $RUN_GIMP ]; then
 				echo "" >> "$LEAF_FILE"
 				species="$tmp"
 			fi
-		
+
 			# Check that processed image exists
 			if [ -e "${file%.jpg}_mod.jpg" ]; then
 				echo -n "    Calculating leaf area... "
