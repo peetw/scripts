@@ -25,7 +25,6 @@
 // Specify mail properties
 $KAZO = "peet.whittaker@gmail.com" .            // Halika
         ", miskundukt@gmail.com" .              // Misconduct
-        ", Serena.hennessy@koshaku.com" .       // Serena
         ", nejc.levstek@gmail.com" .            // i0Ni
         ", olly@me.com" .                       // Yos
         ", Havemann.martin@gmail.com" .         // Roger
@@ -142,7 +141,7 @@ while ($i < $num) {
 
             // Send mail
             mail($recipients, $subject, $message);
-            
+
             // Send Jabber message
             if ($recipients == $KAZO) {
 				$cmd = "echo \"\nKAZO POS UNDER ATTACK!".$message."\" | sendxmpp -r ".$JABBER_ALIAS." -c ".$JABBER_ROOM;
@@ -254,7 +253,7 @@ while ($i < $num) {
 
             // Send mail
             mail($recipients, $subject, $message);
-            
+
             // Send Jabber message
             if ($recipients == $KAZO) {
 				$cmd = "echo \"\nKAZO POS LOW ON FUEL!".$message."\" | sendxmpp -r ".$JABBER_ALIAS." -c ".$JABBER_ROOM;
