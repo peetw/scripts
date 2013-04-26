@@ -13,21 +13,21 @@ notify() {
 
 
 # Find all git projects currently active in home folder
-projects="$(find /home/peet/ -name .git -type d | grep -v Dropbox | sed 's/.git//' | sort)"
+projects="$(find /home/peet/ -name .git -type d | grep -v -e 'Dropbox' -e '.qgis' | sed 's/.git//' | sort)"
 
 
 # Loop through projects and check status
 for dir in $projects; do
-	
+
 	notify "CHECKING $dir"
-	
+
 	cd $dir
 	fetch=$(git fetch --all)
 	status=$(git status)
 	committed=$(echo $status | grep "nothing to commit")
 	ahead=$(echo $status | grep "ahead")
 	behind=$(echo $status | grep "behind")
-	
+
 	if [ ! "$committed" ] && [ "$ahead" ]; then
 		git status
 		modified="Project has uncommitted changes and is ahead of origin\n$dir\n\n$modified"
