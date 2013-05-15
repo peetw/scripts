@@ -257,10 +257,10 @@ if test -f Makefile ; then
 else
     pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
     if test "$bibtex" = 1 ; then
-	bibtex "$mainbase"  || compile_error=1
+	bibtex "$mainbase"  #|| compile_error=1
 	pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
 	pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
-    fi    
+    fi
 fi
 
 verbose_done
