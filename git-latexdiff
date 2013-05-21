@@ -237,6 +237,27 @@ verbose_progress
 cd ..
 
 verbose_done
+
+mainbase=$(basename "$main" .tex)
+maindir=$(dirname "$main")
+
+verbose "Flattening TeX files and including bbl file"
+
+cd old
+pdflatex --shell-escape -interaction=nonstopmode "$mainbase"
+bibtex "$mainbase"
+latexpand --verbose --expand-bbl "$mainbase.bbl" "$mainbase.tex" > tmp.tex
+mv -f tmp.tex "$mainbase.tex"
+verbose_progress
+cd ../new
+pdflatex --shell-escape -interaction=nonstopmode "$mainbase"
+bibtex "$mainbase"
+latexpand --verbose --expand-bbl "$mainbase.bbl" "$mainbase.tex" > tmp.tex
+mv -f tmp.tex "$mainbase.tex"
+verbose_progress
+cd ..
+
+verbose_done
 verbose "Running latexdiff --config PICTUREENV=\"(?:tabular|DIFnomarkup)[\\w\\d*@]*\" --flatten old/$main new/$main > $main"
 
 latexdiff --config PICTUREENV="(?:tabular|DIFnomarkup)[\w\d*@]*" --flatten old/"$main" new/"$main" > diff.tex || die "latexdiff failed"
@@ -244,10 +265,6 @@ latexdiff --config PICTUREENV="(?:tabular|DIFnomarkup)[\w\d*@]*" --flatten old/"
 mv -f diff.tex new/"$main"
 
 verbose_done
-
-mainbase=$(basename "$main" .tex)
-maindir=$(dirname "$main")
-
 verbose "Compiling result"
 
 compile_error=0
