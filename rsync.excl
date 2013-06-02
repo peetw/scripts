@@ -7,4 +7,5 @@
 *.o
 *.mod
 bin/*
+doc/*
 tmp/*
