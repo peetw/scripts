@@ -23,13 +23,13 @@
 
 
 // Specify mail properties
-$KAZO = "peet.whittaker@gmail.com" .            // Halika
-        ", miskundukt@gmail.com" .              // Misconduct
-        ", nejc.levstek@gmail.com" .            // i0Ni
-        ", olly@me.com" .                       // Yos
-        ", Havemann.martin@gmail.com" .         // Roger
-        ", info@37c.dk" .                       // RXOOR
-        ", knijpstra@hotmail.nl";               // excal
+//$KAZO = "peet.whittaker@gmail.com," .            // Halika
+$KAZO = "miskundukt@gmail.com," .              // Misconduct
+        "nejc.levstek@gmail.com," .            // i0Ni
+        "olly@me.com," .                       // Yos
+        "Havemann.martin@gmail.com," .         // Roger
+        "info@37c.dk," .                       // RXOOR
+        "knijpstra@hotmail.nl";               // excal
 //$KAZO = "peet.whittaker@gmail.com";
 
 $FICT = "peet.whittaker@gmail.com" .
