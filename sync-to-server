@@ -104,6 +104,8 @@ if [ "$ans" = "s" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
 		opts="-r"
 	fi
 
+	notify "WAITING FOR DROPBOX"
+
 	status=$(dropbox status)
 	while test "$status" != "Idle"; do
 		if [ "$status" = "Dropbox isn't running!" ]; then
