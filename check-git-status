@@ -1,8 +1,28 @@
 #!/bin/sh
 
-# -----------------------------------------------------------------------------------------
+viewHelp () {
+cat << EOF
+
+# =============================================================================
 # Checks the status of each project under git version control
-# -----------------------------------------------------------------------------------------
+#
+#   Finds all directories under /home/peet with a .git/ folder.
+#   Currently ignoring all git repos in the following folders:
+#
+#       * Dropbox/
+#       * .qgis/
+#
+#   Usage:
+#       $0 [OPTIONS]
+#
+#   Options:
+#       -f    Fetch remote repos
+#       -h    View this help text
+#
+# =============================================================================
+
+EOF
+}
 
 # Verbose notifications
 notify() {
@@ -12,7 +32,32 @@ notify() {
 }
 
 
+# Process command line options (add : in front of any option that requires an arg)
+while getopts "fh" opt; do
+	case $opt in
+		f)
+			FETCH=1
+			;;
+		h)
+			viewHelp
+			exit 1
+			;;
+		\?)
+			viewHelp
+			echo "\n  *** Invalid option: -$OPTARG ***\n"
+			exit 1
+			;;
+		:)
+			viewHelp
+			echo "\n  *** Option -$OPTARG requires an argument ***\n"
+			exit 1
+			;;
+	esac
+done
+
+
 # Find all git projects currently active in home folder
+notify "SEARCHING FOR GIT REPOS..."
 projects="$(find /home/peet/ -name .git -type d | grep -v -e 'Dropbox' -e '.qgis' | sed 's/.git//' | sort)"
 
 
@@ -22,7 +67,7 @@ for dir in $projects; do
 	notify "CHECKING $dir"
 
 	cd $dir
-	if [ "$1" = "-f" ]; then
+	if [ $FETCH ]; then
 		fetch=$(git fetch --all)
 	fi
 	status=$(git status)
