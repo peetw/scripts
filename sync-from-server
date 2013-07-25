@@ -1,13 +1,21 @@
 #!/bin/sh
 
-# -----------------------------------------------------------------------------------------
-# RETRIEVE DATA FROM SERVER
+viewHelp () {
+cat << EOF
+# =============================================================================
+# Retrieves data from server
 #
-# This script retrieves data from the server, optionally mirroring data from other location
+#   Usage:
+#       $0 [OPTIONS]
 #
-# Usage: sync-from-server $1
-# $1 = 'n' to only do a test run (i.e. rsync -n)
-# -----------------------------------------------------------------------------------------
+#   Options:
+#       -i    Launch script in interactive mode
+#       -n    Only perform dry run
+#       -h    View this help text
+#
+# =============================================================================
+EOF
+}
 
 # Verbose notifications
 notify() {
@@ -15,6 +23,44 @@ notify() {
 	echo "# "$1
 	echo "# ----------------------------------------------------------------------\n"
 }
+
+# Ask whether to perform dry run
+prompt() {
+	echo -n "\n\nPerform dry run? (y/n): "
+	read ans
+	case $ans in
+		[yY] )
+			test_run="-n"
+			;;
+	esac
+}
+
+# Process command line options (add : in front of any option that requires an arg)
+while getopts "ifh" opt; do
+	case $opt in
+		i)
+			viewHelp
+			prompt
+			;;
+		n)
+			test_run="-n"
+			;;
+		h)
+			viewHelp
+			exit 1
+			;;
+		\?)
+			viewHelp
+			echo "\n  *** Invalid option: -$OPTARG ***\n"
+			exit 1
+			;;
+		:)
+			viewHelp
+			echo "\n  *** Option -$OPTARG requires an argument ***\n"
+			exit 1
+			;;
+	esac
+done
 
 # -----------------------------------------------------------------------------------------
 # DETERMINE USER
@@ -49,12 +95,6 @@ ssh root@peet-server.no-ip.org "chown $target:$target -R /home/$target/"
 # -----------------------------------------------------------------------------------------
 # MIRROR FOLDERS FROM SERVER
 # -----------------------------------------------------------------------------------------
-if [ "$1" != "" ]; then
-	test_run="-n"
-else
-	test_run=""
-fi
-
 opts="-auvPh $test_run --stats --delete --exclude-from=/home/peet/scripts/rsync.excl"
 
 notify "RETRIEVING DOCUMENTS FROM SERVER"
