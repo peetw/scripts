@@ -2,7 +2,6 @@
 
 viewHelp () {
 cat << EOF
-
 # =============================================================================
 # Checks the status of each project under git version control
 #
@@ -16,11 +15,11 @@ cat << EOF
 #       $0 [OPTIONS]
 #
 #   Options:
+#       -i    Launch script in interactive mode
 #       -f    Fetch remote repos
 #       -h    View this help text
 #
 # =============================================================================
-
 EOF
 }
 
@@ -31,10 +30,24 @@ notify() {
 	echo "# ----------------------------------------------------------------------\n"
 }
 
+# Ask whether to fetch remote repos
+prompt() {
+	echo -n "\n\nFetch remote repos? (y/n): "
+	read ans
+	case $ans in
+		[yY] )
+			FETCH=1
+			;;
+	esac
+}
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts "fh" opt; do
+while getopts "ifh" opt; do
 	case $opt in
+		i)
+			viewHelp
+			prompt
+			;;
 		f)
 			FETCH=1
 			;;
