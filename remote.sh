@@ -23,18 +23,18 @@ chmod +x "$EXEC"
 # Only run proper scripts and ignore temp files
 if [[ "$EXEC" != .* ]] && [[ "$EXEC" != */.* ]]; then
 	$EXEC || FAIL=1
-fi
 
-# Check result
-if [ "$FAIL" ]; then
-	SUB="Subject: ADMIN: Remote script failure"
-	MSG="The following file failed to run properly:\n\n$EXEC"
-else
-	SUB="Subject: ADMIN: Remote script success"
-	MSG="The following file ran successfully:\n\n$EXEC"
-fi
+	# Check result
+	if [ "$FAIL" ]; then
+		SUB="Subject: ADMIN: Remote script failure"
+		MSG="The following file failed to run properly:\n\n$EXEC"
+	else
+		SUB="Subject: ADMIN: Remote script success"
+		MSG="The following file ran successfully:\n\n$EXEC"
+	fi
 
-# Send notification mail (note 2 newlines after subject and full ssmtp path)
-EMAIL="peet.whittaker@gmail.com"
-HEAD="To: $EMAIL\nFrom: $EMAIL"
-echo "$HEAD\n$SUB\n\n$MSG" | /usr/sbin/ssmtp "$EMAIL"
+	# Send notification mail (note 2 newlines after subject and full ssmtp path)
+	EMAIL="peet.whittaker@gmail.com"
+	HEAD="To: $EMAIL\nFrom: $EMAIL"
+	echo "$HEAD\n$SUB\n\n$MSG" | /usr/sbin/ssmtp "$EMAIL"
+fi
