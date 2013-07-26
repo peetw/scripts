@@ -16,12 +16,14 @@ cat << EOF
 EOF
 }
 
-# Get script name and ensure it is executable
+# Get script name
 EXEC="$1/$2"
-chmod +x "$EXEC"
 
-# Only run proper scripts and ignore temporary system files
-if [ $(sed -e '/^\./d' -e '/\/\./d' <<< "$EXEC") ]; then
+# Ignore temporary system files and directories
+if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
+
+	# Run script
+	chmod +x "$EXEC"
 	$EXEC || FAIL=1
 
 	# Check result
