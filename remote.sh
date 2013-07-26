@@ -24,15 +24,17 @@ if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
 
 	# Run script
 	chmod +x "$EXEC"
+	begin=$(date "+%F %R")
 	$EXEC || FAIL=1
+	end=$(date "+%F %R")
 
 	# Check result
 	if [ "$FAIL" ]; then
 		SUB="Subject: ADMIN: Remote script failure"
-		MSG="The following file failed to run properly:\n\n$EXEC"
+		MSG="The following file failed to run properly:\n\n$EXEC\n\nStarted: $begin\nFinished: $end"
 	else
 		SUB="Subject: ADMIN: Remote script success"
-		MSG="The following file ran successfully:\n\n$EXEC"
+		MSG="The following file ran successfully:\n\n$EXEC\n\nStarted: $begin\nFinished: $end"
 	fi
 
 	# Send notification mail (note 2 newlines after subject and full ssmtp path)
