@@ -36,7 +36,7 @@ prompt() {
 }
 
 # Process command line options (add : in front of any option that requires an arg)
-while getopts "ifh" opt; do
+while getopts "inh" opt; do
 	case $opt in
 		i)
 			viewHelp
