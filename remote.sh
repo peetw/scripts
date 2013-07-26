@@ -20,8 +20,10 @@ EOF
 EXEC="$1/$2"
 chmod +x "$EXEC"
 
-# Run script
-$EXEC || FAIL=1
+# Only run proper scripts and ignore temp files
+if [[ "$EXEC" != .* ]]; then
+	$EXEC || FAIL=1
+fi
 
 # Check result
 if [ "$FAIL" ]; then
