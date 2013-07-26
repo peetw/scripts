@@ -21,7 +21,7 @@ EXEC="$1/$2"
 chmod +x "$EXEC"
 
 # Only run proper scripts and ignore temp files
-if [[ "$EXEC" != .* ]]; then
+if [[ "$EXEC" != .* ]] && [[ "$EXEC" != */.* ]]; then
 	$EXEC || FAIL=1
 fi
 
