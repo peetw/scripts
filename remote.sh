@@ -20,8 +20,8 @@ EOF
 EXEC="$1/$2"
 chmod +x "$EXEC"
 
-# Only run proper scripts and ignore temp files
-if [[ "$EXEC" != .* ]] && [[ "$EXEC" != */.* ]]; then
+# Only run proper scripts and ignore temporary system files
+if [ $(sed -e '/^\./d' -e '/\/\./d' <<< "$EXEC") ]; then
 	$EXEC || FAIL=1
 
 	# Check result
