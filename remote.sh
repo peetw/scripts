@@ -25,10 +25,10 @@ $EXEC || FAIL=1
 
 # Check result
 if [ "$FAIL" ]; then
-	SUB="Subject: ADMIN - Remote script failure"
+	SUB="Subject: ADMIN: Remote script failure"
 	MSG="The following file failed to run properly:\n\n$EXEC"
 else
-	SUB="Subject: ADMIN - Remote script success"
+	SUB="Subject: ADMIN: Remote script success"
 	MSG="The following file ran successfully:\n\n$EXEC"
 fi
 
