@@ -35,11 +35,13 @@ if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
 		SUB="Subject: ADMIN: $2 success"
 	fi
 
-	# Add start and finish times to notification
-	MSG="Time started: $begin\nTime finished: $end\n\n$MSG"
+	# Add start and finish times to notification and convert to HTML
+	MSG="<FONT FACE=\"Courier New\">Time started: &nbsp;$begin\nTime finished: $end\n\n$MSG</FONT>"
+	MSG=$(echo "$MSG" | sed 's/$/<br>/g')
 
 	# Send notification email (note 2 newlines after subject and full ssmtp path)
 	EMAIL="peet.whittaker@gmail.com"
 	HEAD="To: $EMAIL\nFrom: $EMAIL"
-	echo "$HEAD\n$SUB\n\n$MSG" | /usr/sbin/ssmtp "$EMAIL"
+	TYPE="Content-Type: text/html"
+	echo "$HEAD\n$SUB\n$TYPE\n\n$MSG" | /usr/sbin/ssmtp "$EMAIL"
 fi
