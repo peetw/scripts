@@ -36,8 +36,7 @@ if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
 	fi
 
 	# Add start and finish times to notification and convert to HTML
-	MSG="<FONT FACE=\"Courier New\">Time started: &nbsp;$begin\nTime finished: $end\n\n$MSG</FONT>"
-	MSG=$(echo "$MSG" | sed 's/$/<br>/g')
+	MSG="<pre style=\"font-family:'Courier New';\">Time started:  $begin\nTime finished: $end\n\n$MSG</pre>"
 
 	# Send notification email (note 2 newlines after subject and full ssmtp path)
 	EMAIL="peet.whittaker@gmail.com"
