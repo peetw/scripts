@@ -6,10 +6,11 @@ cat << EOF
 # Checks the status of each project under git version control
 #
 #   Finds all directories under /home/peet with a .git/ folder.
-#   Currently ignoring all git repos in the following folders:
+#   Currently checking the following folders:
 #
-#       * Dropbox/
-#       * .qgis/
+#       * ~/Documents
+#       * ~/scripts
+#       * ~/workspace
 #
 #   Usage:
 #       $0 [OPTIONS]
@@ -71,7 +72,7 @@ done
 
 # Find all git projects currently active in home folder
 notify "SEARCHING FOR GIT REPOS..."
-projects="$(find /home/peet/ -name .git -type d | grep -v -e 'Dropbox' -e '.qgis' | sed 's/.git//' | sort)"
+projects="$(find ~/Documents ~/scripts ~/workspace -name .git -type d | sed 's/.git//' | sort)"
 
 
 # Loop through projects and check status
