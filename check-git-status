@@ -2,7 +2,7 @@
 
 viewHelp () {
 cat << EOF
-# =============================================================================
+# -----------------------------------------------------------------------------
 # Checks the status of each project under git version control
 #
 #   Finds all directories under /home/peet with a .git/ folder.
@@ -19,9 +19,10 @@ cat << EOF
 #       -i    Launch script in interactive mode
 #       -f    Fetch remote repos
 #       -h    View this help text
-#
-# =============================================================================
+# -----------------------------------------------------------------------------
 EOF
+echo "$1"
+exit 1
 }
 
 # Verbose notifications
@@ -42,8 +43,8 @@ prompt() {
 	esac
 }
 
-# Process command line options (add : in front of any option that requires an arg)
-while getopts "ifh" opt; do
+# Process command line options
+while getopts ":ifh" opt; do
 	case $opt in
 		i)
 			viewHelp
@@ -54,17 +55,12 @@ while getopts "ifh" opt; do
 			;;
 		h)
 			viewHelp
-			exit 1
 			;;
 		\?)
-			viewHelp
-			echo "\n  *** Invalid option: -$OPTARG ***\n"
-			exit 1
+			viewHelp "\n  *** Invalid option: -$OPTARG ***\n"
 			;;
 		:)
-			viewHelp
-			echo "\n  *** Option -$OPTARG requires an argument ***\n"
-			exit 1
+			viewHelp "\n  *** Option -$OPTARG requires an argument ***\n"
 			;;
 	esac
 done
