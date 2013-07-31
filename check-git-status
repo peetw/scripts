@@ -34,7 +34,7 @@ notify() {
 
 # Ask whether to fetch remote repos
 prompt() {
-	echo -n "\n\nFetch remote repos? (y/n): "
+	echo -n "\nFetch remote repos? (y/n): "
 	read ans
 	case $ans in
 		[yY] )
@@ -47,7 +47,6 @@ prompt() {
 while getopts ":ifh" opt; do
 	case $opt in
 		i)
-			viewHelp
 			prompt
 			;;
 		f)
