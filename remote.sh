@@ -22,7 +22,7 @@ EXEC="$1/$2"
 # Ignore temporary system files and directories
 if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
 
-	# Run script
+	# Run script and capture output
 	chmod +x "$EXEC"
 	begin=$(date "+%F %R")
 	MSG=$("$EXEC") || FAIL=1
@@ -38,9 +38,12 @@ if [ $(echo "$EXEC" | sed -e '/^\./d' -e '/\/\./d' -e '/\/$/d') ]; then
 	# Add start and finish times to notification and convert to HTML
 	MSG="<pre style=\"font-family:'Courier New';\">Time started:  $begin\nTime finished: $end\n\n$MSG</pre>"
 
-	# Send notification email (note 2 newlines after subject and full ssmtp path)
+	# Send notification email (note 2 newlines before mesage body and full ssmtp path)
 	EMAIL="peet.whittaker@gmail.com"
 	HEAD="To: $EMAIL\nFrom: $EMAIL"
 	TYPE="Content-Type: text/html"
 	echo "$HEAD\n$SUB\n$TYPE\n\n$MSG" | /usr/sbin/ssmtp "$EMAIL"
+
+	# Clean up
+	rm "$EXEC"
 fi
