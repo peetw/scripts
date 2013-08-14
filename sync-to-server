@@ -1,23 +1,66 @@
 #!/bin/sh
 
-# -----------------------------------------------------------------------------------------
-# SHUTOWN SCRIPT
+viewHelp () {
+cat << EOF
+# -----------------------------------------------------------------------------
+# This script backs up selected folders to dropbox, USB and server and then
+# turns off or restarts the PC
 #
-# This script backs up selected folders to dropbox, USB and server and then turns off the PC
-# -----------------------------------------------------------------------------------------
+#   Usage:
+#       $0 [options]
+#
+#   Options:
+#       -s   Shutdown the PC and do not backup
+#       -b   Backup to server and then exit
+#       -n   Perform a dry backup run and then exit
+#       -r   Backup to server and then restart
+#       -y   Backup to server and then shutdown
+#       -h   Display this text
+#
+#   Notes:
+#       If no options are given, the user will be prompted for an action
+# -----------------------------------------------------------------------------
+EOF
+[ "$1" ] && echo "\n  *** $1 ***\n"
+exit 1
+}
 
 # Prompt for option
 menu() {
-	echo "Options\n---------"
-	echo -n "Shutdown (s)\nBackup to server (b)\nBackup to server [dry run] (n)\nBackup and then restart (r)\nBackup and then shut down (y)\n---------\nSelect: "
+	echo "\nShutdown (s)"
+	echo "Backup to server (b)"
+	echo "Backup to server [dry run] (n)"
+	echo "Backup and then restart (r)"
+	echo "Backup and then shut down (y)\n"
+	echo -n "Select: "
 	read ans
 
-	if [ "$ans" != "s" ] && [ "$ans" != "b" ] && [ "$ans" != "n" ] && [ "$ans" != "r" ] && [ "$ans" != "y" ]; then
-		echo "\nERROR: Incorrect option\n"
-		menu
-	fi
+	case $ans in
+		s)
+			shutdown
+			;;
+		b)
+			backup
+			exit
+			;;
+		n)
+			backup -n
+			exit
+			;;
+		r)
+			backup
+			shutdown -r
+			;;
+		y)
+			backup
+			shutdown
+			;;
+		*)
+			echo "\nERROR: Incorrect option"
+			menu
+			;;
+	esac
 }
-menu
 
 # Verbose notifications
 notify() {
@@ -26,7 +69,8 @@ notify() {
 	echo "# ----------------------------------------------------------------------\n"
 }
 
-if [ "$ans" != "s" ]; then
+# Backup files
+backup() {
 	# -----------------------------------------------------------------------------------------
 	# DETERMINE USER
 	# -----------------------------------------------------------------------------------------
@@ -43,11 +87,10 @@ if [ "$ans" != "s" ]; then
 	# GENERATE RSYNC OPTION STRING
 	# -----------------------------------------------------------------------------------------
 	opts="-auvPhz"
-	if [ "$ans" = "n" ]; then
+	if [ "$1" = "-n" ]; then
 		opts="${opts}n"
 	fi
-	opts="$opts --stats --delete --exclude-from=/home/peet/scripts/rsync.excl"		# --filter="protect ~*"
-
+	opts="$opts --stats --delete --exclude-from=/home/peet/scripts/rsync.excl"
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR DOCUMENTS AND WORKSPACE TO DROPBOX
@@ -57,7 +100,6 @@ if [ "$ans" != "s" ]; then
 
 	notify "SYNCING WORKSPACE TO DROPBOX"
 	rsync $opts /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
-
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
@@ -78,7 +120,6 @@ if [ "$ans" != "s" ]; then
 		notify "ERROR: USB_WD160GB NOT MOUNTED"
 	fi
 
-
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
@@ -93,14 +134,15 @@ if [ "$ans" != "s" ]; then
 
 	notify "SYNCING WORKSPACE TO SERVER"
 	rsync $opts /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
-fi
+}
 
-if [ "$ans" = "s" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
+# Shutdown or restart PC
+shutdown() {
 	# -----------------------------------------------------------------------------------------
 	# WAIT UNTIL DROPBOX FINISHED SYNCING THEN TURN OFF PC
 	# -----------------------------------------------------------------------------------------
 	opts="-h"
-	if [ "$ans" = "r" ]; then
+	if [ "$1" = "-r" ]; then
 		opts="-r"
 	fi
 
@@ -119,4 +161,41 @@ if [ "$ans" = "s" ] || [ "$ans" = "r" ] || [ "$ans" = "y" ]; then
 	done
 
 	sudo shutdown $opts now
-fi
+}
+
+# Process command line options
+while getopts ":sbnryh" opt; do
+	case $opt in
+		s)
+			shutdown
+			;;
+		b)
+			backup
+			exit
+			;;
+		n)
+			backup -n
+			exit
+			;;
+		r)
+			backup
+			shutdown -r
+			;;
+		y)
+			backup
+			shutdown
+			;;
+		h)
+			viewHelp
+			;;
+		\?)
+			viewHelp "Invalid option: -$OPTARG"
+			;;
+		:)
+			viewHelp "Option -$OPTARG requires an argument"
+			;;
+	esac
+done
+
+# If no options are given, prompt for an action
+menu
