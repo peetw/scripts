@@ -96,10 +96,10 @@ backup() {
 	# MIRROR DOCUMENTS AND WORKSPACE TO DROPBOX
 	# -----------------------------------------------------------------------------------------
 	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
-	rsync $opts /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
+	rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
 
 	notify "SYNCING WORKSPACE TO DROPBOX"
-	rsync $opts /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
+	rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
