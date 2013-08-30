@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Script to take selective screenshot, upload to imgur, and copy URL to clipboard
+# Bound to ctrl+shift+4+Release using xbindkeys
+
+uploadImage () {
+  curl -s -F "image=@$1" -F "key=486690f872c678126a2c09a9e196ce1b" https://imgur.com/api/upload.xml | grep -E -o "<original_image>(.)*</original_image>" | grep -E -o "http://i.imgur.com/[^<]*"
+}
+
+# Take selective screenshot
+IMG="shot.png"
+scrot -s "$IMG"
+
+# Upload image to imgur and retreive URL
+URL=$(uploadImage "$IMG")
+
+# Remove temporary screenshot
+rm "$IMG"
+
+# Copy URL to clipboard and open image in firefox
+echo "$URL" | xclip -selection c
+firefox "$URL" 2>/dev/null
