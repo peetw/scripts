@@ -48,7 +48,7 @@ for DIR in "$@"; do
 	for FILE in "$DIR/"*.avi; do
 
 		# Convert video
-		echo "Processing $FILE"
+		echo $(date "+%F %R")"  File: '"$(basename "$FILE'")
 		HandBrakeCLI -i "$FILE" -o "${FILE%.avi}.mp4" -e x264 --x264-preset medium --x264-profile high --h264-level 4.1 -x level=4.1:ref=1:weightp=1:subme=2:mixed-refs=0:trellis=0:vbv-bufsize=200000:vbv-maxrate=200000:rc-lookahead=10 -2 -b 20000 -T -r 30 --modulus 2 --loose-anamorphic 2>/dev/null && SUCCESS=1
 
 		# Remove AVI file
