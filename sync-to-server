@@ -128,7 +128,7 @@ backup() {
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
 	SERVER="peet-server.no-ip.org"
-	ssh -o BatchMode=yes -o ConnectTimeout=10 $SERVER echo
+	ssh -o BatchMode=yes -o ConnectTimeout=10 $user@$SERVER echo
 	if [ $? -eq 0 ]; then
 		notify "SYNCING DESKTOP TO SERVER"
 		rsync $opts /home/peet/Desktop/ $user@$SERVER:~/Desktop | grep -v ".*/$"
