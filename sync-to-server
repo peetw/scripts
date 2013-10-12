@@ -95,11 +95,15 @@ backup() {
 	# -----------------------------------------------------------------------------------------
 	# MIRROR DOCUMENTS AND WORKSPACE TO DROPBOX
 	# -----------------------------------------------------------------------------------------
-	notify "SYNCING PHD DOCUMENTS TO DROPBOX"
-	rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
+	if [ -d /home/peet/Dropbox ]; then
+		notify "SYNCING PHD DOCUMENTS TO DROPBOX"
+		rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/Documents/ /home/peet/Dropbox/PhD | grep -v ".*/$"
 
-	notify "SYNCING WORKSPACE TO DROPBOX"
-	rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
+		notify "SYNCING WORKSPACE TO DROPBOX"
+		rsync $opts --exclude '*.tar.*' --exclude '*.zip' /home/peet/workspace/ /home/peet/Dropbox/workspace | grep -v ".*/$"
+	else
+		notify "ERROR: Dropbox folder does not exist"
+	fi
 
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO USB
