@@ -127,19 +127,20 @@ backup() {
 	# -----------------------------------------------------------------------------------------
 	# MIRROR HOME FOLDER TO SERVER
 	# -----------------------------------------------------------------------------------------
-	ssh -o BatchMode=yes -o ConnectTimeout=10 peet-server.no-ip.org echo
+	SERVER="peet-server.no-ip.org"
+	ssh -o BatchMode=yes -o ConnectTimeout=10 $SERVER echo
 	if [ $? -eq 0 ]; then
 		notify "SYNCING DESKTOP TO SERVER"
-		rsync $opts /home/peet/Desktop/ "$user"@peet-server.no-ip.org:~/Desktop | grep -v ".*/$"
+		rsync $opts /home/peet/Desktop/ "$user"@$SERVER:~/Desktop | grep -v ".*/$"
 
 		notify "SYNCING DOCUMENTS TO SERVER"
-		rsync $opts /home/peet/Documents/ "$user"@peet-server.no-ip.org:~/Documents | grep -v ".*/$"
+		rsync $opts /home/peet/Documents/ "$user"@$SERVER:~/Documents | grep -v ".*/$"
 
 		notify "SYNCING SCRIPTS TO SERVER"
-		rsync $opts /home/peet/scripts/ "$user"@peet-server.no-ip.org:~/scripts | grep -v ".*/$"
+		rsync $opts /home/peet/scripts/ "$user"@$SERVER:~/scripts | grep -v ".*/$"
 
 		notify "SYNCING WORKSPACE TO SERVER"
-		rsync $opts /home/peet/workspace/ "$user"@peet-server.no-ip.org:~/workspace | grep -v ".*/$"
+		rsync $opts /home/peet/workspace/ "$user"@$SERVER:~/workspace | grep -v ".*/$"
 	else
 		notify "ERROR: Could not connect to server"
 	fi
