@@ -121,7 +121,7 @@ backup() {
 		notify "SYNCING WORKSPACE TO USB"
 		rsync $opts /home/peet/workspace/ /media/peet/USB_WD160GB/home/$user/workspace | grep -v ".*/$"
 	else
-		notify "ERROR: USB_WD160GB NOT MOUNTED"
+		notify "ERROR: USB_WD160GB not mounted"
 	fi
 
 	# -----------------------------------------------------------------------------------------
