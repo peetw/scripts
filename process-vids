@@ -2,8 +2,7 @@
 
 viewHelp () {
 cat << EOF
-
-# =============================================================================
+# -----------------------------------------------------------------------------
 # PROCESS FRAMES FROM HYDRALAB TREE TOWING VIDEOS
 #
 #   Uses a combination of GMIC and GIMP's command line interfaces to isolate
@@ -17,41 +16,35 @@ cat << EOF
 #       * gmic_gimp
 #
 #   Usage:
-#       process-vids -i 'input_file' [OPTIONS]
+#       process-vids [options] IMGS...
 #
 #   Options:
-#       -i    Input image (required)
-#       -s    Bilateral filter spatial s.d. (default: 10)
-#       -r    Bilateral filter intensity s.d. (default: 10)
-#       -m    Frequency splitting smoothness (default: 5)
-#       -t    Threshold for rgb to bw binary conversion (default: 2)
-#       -z    Size of elements used in erode and dilate (default: 3)
-#       -o    Output image
-#       -h    View this help text
+#       -s <int>   Bilateral filter spatial s.d. (default: $SD_S)
+#       -r <int>   Bilateral filter intensity s.d. (default: $SD_R)
+#       -m <int>   Frequency splitting smoothness (default: $SMOOTHNESS)
+#       -t <int>   Threshold for rgb to binary conversion (default: $THRESHOLD)
+#       -z <int>   Size of elements used in erode and dilate (default: $SIZE)
+#       -o <str>   Suffix for output filenames (default: "$SUFFIX")
+#       -h         View this help text
 #
-#   Notes:
-#       If no output filename is supplied then the output filename
-#       will be that of the input file, but with '_processed' appended.
-#
-# =============================================================================
-
+# -----------------------------------------------------------------------------
 EOF
+[ "$1" ] && echo "\n  *** $1 ***\n"
+exit 1
 }
 
 # Default parameters
-SD_S=10			# Bilateral filter spatial s.d.
-SD_R=10			# Bilateral filter intensity s.d.
-SMOOTHNESS=5	# Frequency splitting smoothness
-THRESHOLD=2		# Threshold for rgb to bw binary conversion
-SIZE=3			# Size of elements used in erode and dilate
+SD_S=10					# Bilateral filter spatial s.d.
+SD_R=10					# Bilateral filter intensity s.d.
+SMOOTHNESS=5			# Frequency splitting smoothness
+THRESHOLD=2				# Threshold for rgb to bw binary conversion
+SIZE=3					# Size of elements used in erode and dilate
+SUFFIX="_processed"		# Suffix for output files
 
 
-# Process command line options (add : in front of any option that requires an arg)
-while getopts ":i:s:r:m:t:z:o:" opt; do
+# Process command line options
+while getopts ":s:r:m:t:z:o:h" opt; do
 	case $opt in
-		i)
-			INPUT=$OPTARG
-			;;
 		s)
 			SD_S=$OPTARG
 			;;
@@ -68,76 +61,60 @@ while getopts ":i:s:r:m:t:z:o:" opt; do
 			SIZE=$OPTARG
 			;;
 		o)
-			OUTPUT=$OPTARG
+			SUFFIX=$OPTARG
 			;;
 		h)
 			viewHelp
-			exit 1
 			;;
 		\?)
-			viewHelp
-			echo "\n  *** Invalid option: -$OPTARG ***\n"
-			exit 1
+			viewHelp "Invalid option: -$OPTARG"
 			;;
 		:)
-			viewHelp
-			echo "\n  *** Option -$OPTARG requires an argument ***\n"
-			exit 1
+			viewHelp "Option -$OPTARG requires an argument"
 			;;
 	esac
 done
 
-# Check that an input file has been given and that it exists
-if [ ! "$INPUT" ]; then
-	viewHelp
-	echo "\n  *** Script requires an input file ***\n"
-	exit 1
-elif [ ! -f "$INPUT" ]; then
-	echo "\n  *** Input file does not exist ***\n"
-	exit 1	
+# Check that input files have been given
+shift $((OPTIND-1))
+if [ "$#" -lt 1 ]; then
+	viewHelp "Specify at least one input file"
 fi
 
-# Generate output filename if not explicitly given
-if [ ! "$OUTPUT" ]; then
+# Loop over input files
+for INPUT in "$@"; do
+	# Check file exists
+	if [ ! -e "$INPUT" ] || [ ! -s "$INPUT" ]; then
+		viewHelp "$INPUT does not exist or contains no data"
+	fi
+
+	# Generate output filename
 	EXT="${INPUT##*.}"
-	OUTPUT="${INPUT%.$EXT}_processed.$EXT"
-	echo "\n  ***\n  No output_file given, using default:"
-	echo "\n    $OUTPUT\n  ***\n"
-fi
+	OUTPUT="${INPUT%.$EXT}${SUFFIX}.${EXT}"
 
+	# Reduce noise using bilateral smoothing
+	gmic "$INPUT" -bilateral $SD_S,$SD_R -output "$OUTPUT"
 
-# Crop image to remove border
+	# Split frequencies to obtain high frequency 'contours'
+	gmic "$OUTPUT" -gimp_split_freq $SMOOTHNESS -output[1] "$OUTPUT"
 
+	# Find edges using Sobel algorithm from GIMP and convert to binary image
+	GIMP_CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$OUTPUT\" \"$OUTPUT\")))"	# Load image
+	GIMP_CMD="$GIMP_CMD (drawable (car (gimp-image-get-active-layer image))) )"						# Get drawable object
+	GIMP_CMD="$GIMP_CMD (plug-in-sobel RUN-NONINTERACTIVE image drawable TRUE TRUE TRUE)"			# Run Sobel algorithm
+	GIMP_CMD="$GIMP_CMD (gimp-threshold drawable 0 $THRESHOLD)"										# Convert to binary image
+	GIMP_CMD="$GIMP_CMD (gimp-file-save RUN-NONINTERACTIVE image drawable \"$OUTPUT\" \"$OUTPUT\")"	# Save file
+	GIMP_CMD="$GIMP_CMD (gimp-image-delete image) )"												# Clean up
+	$(gimp -i -b "$GIMP_CMD" -b "(gimp-quit TRUE)" 2>/dev/null)										# Run GIMP script
 
-# Reduce noise using bilateral smoothing
-gmic $INPUT -bilateral $SD_S,$SD_R -output $OUTPUT
+	# Convert image to binary by replacing all colour with either black or white
+	#THRESHOLD=3
+	#SMOOTHNESS=0
+	#BLACK="0,0,0"
+	#WHITE="255,255,255"
+	#gmic "$OUTPUT" -replace_color $THRESHOLD,$SMOOTHNESS,$BLACK,$WHITE -output "$OUTPUT"
 
-
-# Split frequencies to obtain high frequency 'contours'
-gmic $OUTPUT -gimp_split_freq $SMOOTHNESS -output[1] $OUTPUT
-
-
-# Find edges using Sobel algorithm from GIMP and convert to binary image
-GIMP_CMD="(let* ( (image (car (gimp-file-load RUN-NONINTERACTIVE \"$OUTPUT\" \"$OUTPUT\")))"	# Load image
-GIMP_CMD="$GIMP_CMD (drawable (car (gimp-image-get-active-layer image))) )"						# Get drawable object
-GIMP_CMD="$GIMP_CMD (plug-in-sobel RUN-NONINTERACTIVE image drawable TRUE TRUE TRUE)"			# Run Sobel algorithm
-GIMP_CMD="$GIMP_CMD (gimp-threshold drawable 0 $THRESHOLD)"										# Convert to binary image
-GIMP_CMD="$GIMP_CMD (gimp-file-save RUN-NONINTERACTIVE image drawable \"$OUTPUT\" \"$OUTPUT\")"	# Save file
-GIMP_CMD="$GIMP_CMD (gimp-image-delete image) )"												# Clean up
-$(gimp -i -b "$GIMP_CMD" -b "(gimp-quit TRUE)" 2>/dev/null)										# Run GIMP script
-
-
-# Convert image to binary by replacing all colour with either black or white
-#THRESHOLD=3
-#SMOOTHNESS=0
-#BLACK="0,0,0"
-#WHITE="255,255,255"
-#gmic $OUTPUT -replace_color $THRESHOLD,$SMOOTHNESS,$BLACK,$WHITE -output $OUTPUT
-
-
-# Fill in any holes in the enclosed area using erode
-gmic $OUTPUT -erode $SIZE -output $OUTPUT
-
-
-# Remove excess edge width (introduced by previous 'erode' command) using dilate
-gmic $OUTPUT -dilate $SIZE -output $OUTPUT
+	# Fill in any holes in the enclosed area using erode and dilate
+	gmic "$OUTPUT" -erode $SIZE -output "$OUTPUT"
+	gmic "$OUTPUT" -dilate $SIZE -output "$OUTPUT"
+done
