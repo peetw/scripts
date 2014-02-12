@@ -272,12 +272,13 @@ cd new/"$maindir" || die "Can't cd to new/$maindir"
 if test -f Makefile ; then
     make || compile_error=1
 else
-    pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
+    pdflatex --shell-escape --interaction "$mode" -draftmode "$mainbase" || compile_error=1
     if test "$bibtex" = 1 ; then
 	bibtex "$mainbase"  #|| compile_error=1
-	pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
-	pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
+	pdflatex --shell-escape --interaction "$mode" -draftmode "$mainbase" || compile_error=1
     fi
+    pdflatex --shell-escape --interaction "$mode" -draftmode "$mainbase" || compile_error=1
+    pdflatex --shell-escape --interaction "$mode" "$mainbase" || compile_error=1
 fi
 
 verbose_done
