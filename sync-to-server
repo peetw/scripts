@@ -159,7 +159,7 @@ shutdown() {
 	notify "WAITING FOR DROPBOX"
 
 	status=$(dropbox status)
-	while test "$status" != "Idle"; do
+	while test "$status" != "Up to date"; do
 		if [ "$status" = "Dropbox isn't running!" ]; then
 			echo "\n\nERROR: Dropbox is not running\n\n"
 			sudo shutdown $opts now
@@ -170,6 +170,7 @@ shutdown() {
 		status=$(dropbox status)
 	done
 
+	echo "\n\nShutting down...\n\n"
 	sudo shutdown $opts now
 }
 
