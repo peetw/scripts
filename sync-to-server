@@ -78,6 +78,8 @@ backup() {
 		user="uni-cuda"
 	elif [ $(hostname) = "home-desktop" ]; then
 		user="home-desktop"
+	elif [ $(hostname) = "desktop" ]; then
+		user="desktop"
 	else
 		echo "\n\nERROR: PC name not recognised, please add or modify users in this script\n\n"
 		exit
